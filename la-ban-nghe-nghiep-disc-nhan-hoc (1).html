@@ -1,0 +1,3807 @@
+<!DOCTYPE html>
+<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMzYxMjI1ODM3NTMxODEzNjMwNyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzNkMmVjMGYyNTcwOTE0MGJfZGlzY19jYXJlZXJfY2VudGVyX3Byb3RvdHlwZS5odG1sLTg3MiJ9LCJleHAiOjE3OTU3Nzg3MzYsImlhdCI6MTc5NTc3NTEzNiwiYWxnIjoiUlMyNTYifQ.lfcI9Sp1oxWmMszVlqxefZqAYrbObxnq4x6RTrndBOYo3BncQ4NNNC-rDWSEgeaX8TuO4IW668B_TjHuBVLqwZU26eK_JZZ4PDOJL9FQ784ahciMCTGg8K7Ul1c15sMIhMbfyOxqf9KMlA7BHEkEfuB9IHPyT3Ip7pvQYLJu-t29Wl5mW1w0BAahEtAQ-PGxLCu96gVe_VIkp30YeDeKTmtBnSuook6KShut7cvT0BU_ir6ujnecv5YlO-VZx_aamjfI7oFqKMRDjpWRPddHWCkr2ke1gmhRA2c52eBfT7l7DqBRSaddTJhhmQKXfsFZoNAarGENv4OeWiORl1YxAg","c_3d2ec0f25709140b_disc_career_center_prototype.html-872")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Bàn Nghề Nghiệp — Trung tâm Tư vấn Hướng nghiệp DISC &amp; Nhân học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F2942;
+      --navy-mid: #1E3A5F;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --teal-soft: #CCFBF1;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --rose: #E11D48;
+      --rose-soft: #FFE4E6;
+      --emerald: #059669;
+      --emerald-soft: #D1FAE5;
+      --sky: #0284C7;
+      --sky-soft: #E0F2FE;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 41, 66, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 41, 66, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin-top: 0;
+    }
+
+    p {
+      margin-top: 0;
+    }
+
+    /* KHUNG CĂN GIỮA CHUẨN MỰC CHỐNG DỒN CHỮ SANG TRÁI */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      box-sizing: border-box;
+    }
+
+    /* HEADER & THANH ĐIỀU HƯỚNG */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 70px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #FCD34D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.2;
+      display: block;
+      color: var(--navy);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .main-nav a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .main-nav a:hover {
+      color: var(--teal);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-switcher {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .role-btn {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .role-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-mid);
+    }
+
+    .btn-amber {
+      background: #F59E0B;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .btn-amber:hover {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: #CBD5E1;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .btn-edit-active {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #F59E0B;
+    }
+
+    .status-ribbon {
+      background: #0B1E33;
+      color: #E2E8F0;
+      font-size: 12px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-ribbon-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .edit-banner {
+      display: none;
+      background: #FEF3C7;
+      border-bottom: 2px solid #F59E0B;
+      color: #78350F;
+      padding: 12px 0;
+      font-size: 13px;
+    }
+
+    .edit-banner.visible {
+      display: block;
+    }
+
+    .edit-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    body.edit-mode-on [data-editable] {
+      outline: 2px dashed #F59E0B;
+      outline-offset: 3px;
+      border-radius: 6px;
+      cursor: text;
+      background-color: rgba(254, 243, 199, 0.25);
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      background: linear-gradient(135deg, #0F2942 0%, #1E3A5F 58%, #0F4C5C 100%);
+      color: #FFFFFF;
+      padding: 56px 0;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FDE68A;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: 38px;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .hero-title .accent-amber {
+      color: #FCD34D;
+    }
+
+    .hero-title .accent-teal {
+      color: #5EEAD4;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: #E2E8F0;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-panel {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .hero-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FCD34D;
+      text-transform: uppercase;
+    }
+
+    .hero-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: #F1F5F9;
+    }
+
+    /* SECTIONS & CARDS */
+    .section-block {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-white {
+      background: #FFFFFF;
+    }
+
+    .section-alt {
+      background: #F1F5F9;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(13, 148, 136, 0.12);
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 780px;
+      margin-bottom: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-soft {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .chip-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grade-btn {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--navy);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+
+    .grade-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .form-select, .form-input, .form-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .form-select:focus, .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+    }
+
+    .live-summary-box {
+      margin-top: 16px;
+      background: var(--navy);
+      color: #F1F5F9;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    /* TRẮC NGHIỆM MOST / LEAST */
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--teal), #F59E0B);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .warning-box {
+      display: none;
+      background: var(--rose-soft);
+      border: 1px solid #FDA4AF;
+      color: #9F1239;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .warning-box.visible {
+      display: block;
+    }
+
+    .ml-table-head {
+      display: grid;
+      grid-template-columns: 1fr 64px 64px;
+      gap: 8px;
+      padding: 0 12px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748B;
+    }
+
+    .ml-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 64px;
+      gap: 8px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+
+    .ml-row.is-most {
+      border-color: var(--teal);
+      background: rgba(13, 148, 136, 0.06);
+    }
+
+    .ml-row.is-least {
+      border-color: var(--amber);
+      background: rgba(217, 119, 6, 0.07);
+    }
+
+    .ml-circle-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .ml-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      font-weight: 800;
+      font-size: 12px;
+      color: #64748B;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ml-btn.most-selected {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .ml-btn.least-selected {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .quiz-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dots-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dot-btn {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: var(--bg);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .dot-btn.done {
+      background: rgba(13, 148, 136, 0.15);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .dot-btn.current {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* BIỂU ĐỒ & BÁO CÁO ĐỘNG */
+    .disc-bar-item {
+      margin-bottom: 12px;
+    }
+
+    .disc-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .disc-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .disc-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .svg-chart-shell {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .svg-chart-shell svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .decoder-panel {
+      background: linear-gradient(135deg, #0F172A 0%, #0F2942 65%, #1E3A5F 100%);
+      color: #F8FAFC;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .signal-box {
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .signal-amber {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+
+    .signal-rose {
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(253, 164, 175, 0.35);
+    }
+
+    .signal-teal {
+      background: rgba(13, 148, 136, 0.18);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+    }
+
+    .decode-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 14px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .decode-table th {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FCD34D;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .decode-table td {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+    }
+
+    /* SWITCH TỰ NGUYỆN NHÂN TƯỚNG HỌC */
+    .switch-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--teal);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    /* HỒ SƠ SỐ & FOOTER */
+    .portal-box {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .portal-form-card {
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .success-card {
+      display: none;
+      background: var(--emerald-soft);
+      border: 1px solid #6EE7B7;
+      color: #064E3B;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .success-card.visible {
+      display: block;
+    }
+
+    .site-footer {
+      background: #081524;
+      color: #94A3B8;
+      padding: 28px 0;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .quiz-layout,
+      .portal-box,
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-5 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      .hero-title {
+        font-size: 28px;
+      }
+      .section-title {
+        font-size: 24px;
+      }
+      .grid-4,
+      .grid-5,
+      .form-row-2,
+      .grade-grid {
+        grid-template-columns: 1fr;
+      }
+      .dots-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .portal-box {
+        padding: 20px;
+      }
+    }
+
+    @media print {
+      .site-header, .edit-banner, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      .section-block {
+        padding: 24px 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER & THANH ĐIỀU HƯỚNG -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link">
+        <div class="brand-icon">LB</div>
+        <div>
+          <span class="brand-title" data-editable="brand-title">La Bàn Nghề Nghiệp</span>
+          <span class="brand-sub" data-editable="brand-sub">DISC &amp; Nhân học Ứng dụng</span>
+        </div>
+      </a>
+
+      <nav class="main-nav">
+        <a href="#context-disc">1. Bối cảnh &amp; DISC</a>
+        <a href="#chart-decoder">2. Biểu đồ &amp; Giải mã</a>
+        <a href="#physiognomy">3. Nhân tướng học</a>
+        <a href="#process-qbank">4. Quy trình &amp; Câu hỏi</a>
+        <a href="#model-portal">5. Gói dịch vụ &amp; Hồ sơ</a>
+      </nav>
+
+      <div class="header-actions no-print">
+        <div class="role-switcher">
+          <button type="button" id="btn-role-student" class="role-btn active">Học sinh &amp; Phụ huynh</button>
+          <button type="button" id="btn-role-counselor" class="role-btn">Chuyên viên hướng nghiệp</button>
+        </div>
+
+        <button type="button" id="btn-toggle-edit" class="btn btn-outline">
+          Chỉnh sửa Nội dung Trang
+        </button>
+
+        <button type="button" id="btn-download-html" class="btn btn-primary">
+          Tải file Website HTML
+        </button>
+      </div>
+    </div>
+
+    <div class="status-ribbon">
+      <div class="container status-ribbon-inner">
+        <span id="viewer-status-text">
+          Chế độ hiện tại: <strong>Học sinh &amp; Phụ huynh (Lớp 9 &amp; Lớp 12)</strong> — Phân tích hành vi MOST/LEAST, nhận diện áp lực thi cử và lộ trình 3 tháng.
+        </span>
+        <span style="color:#FCD34D;font-weight:700;">Marston (1928) • Everything DiSC • Nhân học không định mệnh</span>
+      </div>
+    </div>
+
+    <div id="edit-mode-banner" class="edit-banner no-print">
+      <div class="container edit-banner-inner">
+        <span>
+          <strong>Chế độ Chỉnh sửa Trực tiếp đang bật:</strong> Bấm trực tiếp vào bất kỳ tiêu đề, đoạn văn hoặc mô tả nào có viền nét đứt vàng để sửa nội dung theo ý muốn.
+        </span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-save-edits" class="btn btn-navy" style="padding:7px 14px;font-size:12px;">Lưu thay đổi</button>
+          <button type="button" id="btn-reset-edits" class="btn btn-outline" style="padding:7px 14px;font-size:12px;">Khôi phục gốc</button>
+          <button type="button" id="btn-download-html-2" class="btn btn-amber" style="padding:7px 14px;font-size:12px;">Xuất &amp; Tải file .HTML</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge-pill hero-badge" data-editable="hero-badge">
+          Khoa học Hành vi DISC (Marston, 1928) • Tướng thái học Ứng dụng • Lớp 9 &amp; Lớp 12 (14–18 tuổi)
+        </span>
+        <h1 class="hero-title" data-editable="hero-title">
+          La Bàn Nghề Nghiệp — Tư vấn Hướng nghiệp qua <span class="accent-amber">DISC</span> &amp; <span class="accent-teal">Nhân học Ứng dụng</span>
+        </h1>
+        <p class="hero-desc" data-editable="hero-desc">
+          Hệ thống đánh giá hành vi chuẩn <strong>MOST / LEAST (Giống tôi nhất / Khác tôi nhất)</strong> giúp học sinh THCS &amp; THPT nhận diện rõ <em>Hành vi Tự nhiên (Graph II)</em> và <em>Hành vi Thích ứng (Graph I)</em>—<strong>không đo IQ, không phán đoán một nghề duy nhất</strong>—kết hợp <strong>Nhân tướng học &amp; Tướng thái học ứng dụng</strong> hoàn toàn <strong>tự nguyện và tách bạch 100%</strong> khỏi kết luận nghề nghiệp khoa học.
+        </p>
+        <div class="hero-cta-group no-print">
+          <a href="#context-disc" class="btn btn-amber">Bắt đầu Phân tích &amp; Trắc nghiệm DISC</a>
+          <a href="#chart-decoder" class="btn btn-primary">Xem Biểu đồ Tự nhiên / Thích ứng</a>
+          <button type="button" id="btn-hero-reset" class="btn" style="background:rgba(255,255,255,0.14);color:#FFFFFF;border-color:rgba(255,255,255,0.28);">
+            Đặt lại toàn bộ lựa chọn
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="hero-panel-header">
+          <span>Nguyên tắc Cốt lõi của Trung tâm</span>
+          <span id="hero-live-badge" style="color:#5EEAD4;">Cập nhật động 100%</span>
+        </div>
+        <ul class="hero-list" data-editable="hero-principles">
+          <li><strong>Tôn trọng quyền tự quyết:</strong> Học sinh chủ động lựa chọn, chuyên viên phân tích và gợi mở thay vì áp đặt.</li>
+          <li><strong>Graph I vs. Graph II:</strong> Phân tách hành vi tự nhiên bên trong và hành vi gồng ép dưới áp lực thi cử/gia đình.</li>
+          <li><strong>Tách bạch Nhân tướng học:</strong> Tham khảo tự nguyện về khí chất, thần thái giao tiếp; không bói toán định mệnh.</li>
+          <li><strong>Đồng hành 3 tháng:</strong> Khoanh vùng 2–3 nhóm nghề kiểm chứng thực tế, rà soát định kỳ mỗi 4–6 tuần.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 1: BỘ ĐIỀU KHIỂN BỐI CẢNH ĐA LỰA CHỌN & TRẮC NGHIỆM DISC 20 CÂU MOST/LEAST -->
+  <section id="context-disc" class="section-block section-white">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Khu vực 01 • Đa lựa chọn Động &amp; Trắc nghiệm Chuẩn</span>
+          <h2 class="section-title" data-editable="sec1-title">Bộ Điều Khiển Bối Cảnh &amp; Trắc Nghiệm DISC (20 Câu MOST/LEAST)</h2>
+          <p class="section-subtitle" data-editable="sec1-sub">
+            Mọi kết quả biểu đồ, xếp hạng 3 nhóm ngành, kế hoạch 3 tháng và lời khuyên cho phụ huynh đều thay đổi trực tiếp theo tổ hợp lựa chọn và câu trả lời MOST/LEAST của bạn.
+          </p>
+        </div>
+        <div class="chip-wrap no-print">
+          <button type="button" class="btn btn-outline" data-preset="g12_family">Mẫu 1: Lớp 12 • Áp lực gia đình</button>
+          <button type="button" class="btn btn-outline" data-preset="g9_outgoing">Mẫu 2: Lớp 9 • Phân luồng hướng ngoại</button>
+          <button type="button" class="btn btn-outline" data-preset="g12_tech">Mẫu 3: Lớp 12 • Hướng nội kỹ thuật</button>
+          <button type="button" id="btn-reset-all" class="btn" style="background:var(--rose-soft);color:#9F1239;border-color:#FDA4AF;">Đặt lại</button>
+        </div>
+      </div>
+
+      <!-- 3 Cột Điều Khiển Đa Lựa Chọn -->
+      <div class="grid-3" style="margin-bottom:32px;">
+        <div class="card-soft">
+          <span class="control-label">1. Khối lớp &amp; Ngưỡng cửa quyết định</span>
+          <div class="grade-grid" style="margin-bottom:16px;">
+            <button type="button" class="grade-btn active" data-grade="Lớp 9">
+              <strong style="display:block;font-size:14px;">Lớp 9 (14–15 tuổi)</strong>
+              <span style="font-size:11.5px;opacity:0.85;">Phân luồng THPT / Giáo dục nghề</span>
+            </button>
+            <button type="button" class="grade-btn" data-grade="Lớp 12">
+              <strong style="display:block;font-size:14px;">Lớp 12 (17–18 tuổi)</strong>
+              <span style="font-size:11.5px;opacity:0.85;">Chọn ngành / Trường / Lộ trình</span>
+            </button>
+          </div>
+
+          <label for="sel-parent-style" class="control-label">2. Tương tác Phụ huynh (38–48 tuổi)</label>
+          <select id="sel-parent-style" class="form-select">
+            <option value="tight">Gia đình định hướng chặt / kỳ vọng điểm số cao</option>
+            <option value="open" selected="">Gia đình cởi mở nhưng thiếu thông tin ngành nghề</option>
+            <option value="autonomous">Gia đình ít can thiệp / học sinh tự lập cao</option>
+            <option value="csr">Cần tối ưu chi phí / xét duyệt học bổng CSR (SDG 1, 4, 10)</option>
+          </select>
+        </div>
+
+        <div class="card-soft">
+          <span class="control-label">3. Áp lực &amp; Bối cảnh hiện tại (Chọn nhiều)</span>
+          <div class="chip-wrap" id="group-pressures" style="margin-bottom:16px;">
+            <button type="button" class="chip-btn active" data-val="family_grade">Áp lực điểm số &amp; kỳ vọng gia đình</button>
+            <button type="button" class="chip-btn active" data-val="wrong_cost">Sợ chọn sai / lãng phí chi phí</button>
+            <button type="button" class="chip-btn active" data-val="peer_trend">Theo trào lưu "ngành hot" / bạn bè</button>
+            <button type="button" class="chip-btn" data-val="lack_info">Thiếu trải nghiệm nghề thực tế</button>
+            <button type="button" class="chip-btn" data-val="exam_shift">Căng thẳng ôn thi chuyển cấp</button>
+          </div>
+
+          <span class="control-label">4. Phong cách Học tập &amp; Làm việc ưa thích (Chọn nhiều)</span>
+          <div class="chip-wrap" id="group-workstyles">
+            <button type="button" class="chip-btn active" data-val="analytical">Độc lập &amp; phân tích sâu</button>
+            <button type="button" class="chip-btn" data-val="teamwork">Làm việc nhóm &amp; thuyết trình</button>
+            <button type="button" class="chip-btn active" data-val="practical">Thực hành &amp; trải nghiệm thực tế</button>
+            <button type="button" class="chip-btn" data-val="structured">Quy trình rõ ràng &amp; ổn định</button>
+            <button type="button" class="chip-btn" data-val="creative">Thử thách &amp; sáng tạo linh hoạt</button>
+          </div>
+        </div>
+
+        <div class="card-soft" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span class="control-label">5. Cụm Môn học &amp; Lĩnh vực Quan tâm (Chọn nhiều)</span>
+            <div class="chip-wrap" id="group-interests">
+              <button type="button" class="chip-btn active" data-val="stem">Khoa học - Kỹ thuật - Công nghệ</button>
+              <button type="button" class="chip-btn" data-val="business">Kinh tế - Quản trị - Kinh doanh</button>
+              <button type="button" class="chip-btn" data-val="media">Truyền thông - Nghệ thuật - Thiết kế</button>
+              <button type="button" class="chip-btn" data-val="social">Xã hội - Tâm lý - Giáo dục</button>
+              <button type="button" class="chip-btn" data-val="health">Y tế - Chăm sóc sức khỏe - Môi trường</button>
+              <button type="button" class="chip-btn" data-val="vocational">Kỹ thuật thực hành - Dịch vụ chuyên môn</button>
+            </div>
+          </div>
+
+          <div class="live-summary-box" id="context-live-box">
+        <strong style="color:#FCD34D;display:block;margin-bottom:4px;">TÓM TẮT DỮ LIỆU ĐẦU VÀO ĐANG PHÂN TÍCH</strong>
+        <div><strong>Ngưỡng cửa:</strong> Lớp 9 • <strong>Trắc nghiệm:</strong> 0/20 câu MOST/LEAST</div>
+        <div><strong>Áp lực:</strong> Áp lực điểm số &amp; kỳ vọng gia đình, Sợ chọn sai / lãng phí chi phí, Theo trào lưu 'ngành hot' / bạn bè</div>
+        <div><strong>Phong cách:</strong> Độc lập &amp; phân tích sâu, Thực hành &amp; trải nghiệm thực tế</div>
+        <div><strong>Lĩnh vực:</strong> Khoa học - Kỹ thuật - Công nghệ</div>
+      </div>
+        </div>
+      </div>
+
+      <!-- Khung Trắc nghiệm 20 câu MOST / LEAST -->
+      <div class="card">
+        <div class="progress-header">
+          <span id="quiz-tag" style="color:var(--teal-dark);background:var(--teal-soft);padding:4px 10px;border-radius:8px;">Lớp 9 &amp; 12 • Ôn thi &amp; Mục tiêu</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="quiz-progress-label">Tiến độ: 0 / 20 câu hoàn chỉnh</span>
+            <button type="button" id="btn-toggle-view-all" class="btn btn-outline" style="padding:5px 12px;font-size:12px;">Xem toàn bộ 20 câu</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="quiz-duplicate-alert" class="warning-box">
+          Lưu ý: Trong cùng một câu hỏi, một mệnh đề không thể đồng thời là "Giống tôi nhất (MOST)" và "Khác tôi nhất (LEAST)".
+        </div>
+
+        <!-- Chế độ từng câu -->
+        <div id="single-question-view">
+          <h3 id="single-q-title" style="font-size:18px;color:var(--navy);margin-bottom:14px;">1. Khi bước vào giai đoạn ôn thi chuyển cấp (lớp 9) hoặc tốt nghiệp/đại học (lớp 12), cách hành động giống bạn nhất là:</h3>
+          <div class="ml-table-head">
+            <div>Mệnh đề hành vi học đường</div>
+            <div style="text-align:center;color:var(--teal-dark);">MOST</div>
+            <div style="text-align:center;color:var(--amber);">LEAST</div>
+          </div>
+          <div id="single-q-rows">
+          <div class="ml-row">
+            <div style="font-size:13.5px;font-weight:500;color:var(--text);">Chốt mục tiêu điểm số rõ ràng và tập trung xử lý phần kiến thức quyết định kết quả.</div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="most" data-val="D">
+                M
+              </button>
+            </div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="least" data-val="D">
+                L
+              </button>
+            </div>
+          </div>
+        
+          <div class="ml-row">
+            <div style="font-size:13.5px;font-weight:500;color:var(--text);">Rủ bạn học nhóm hoặc trao đổi sôi nổi để giữ tinh thần hào hứng, đỡ căng thẳng.</div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="most" data-val="I">
+                M
+              </button>
+            </div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="least" data-val="I">
+                L
+              </button>
+            </div>
+          </div>
+        
+          <div class="ml-row">
+            <div style="font-size:13.5px;font-weight:500;color:var(--text);">Duy trì thời gian biểu đều đặn mỗi ngày, đi từng bước chắc chắn để giữ sức bền.</div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="most" data-val="S">
+                M
+              </button>
+            </div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="least" data-val="S">
+                L
+              </button>
+            </div>
+          </div>
+        
+          <div class="ml-row">
+            <div style="font-size:13.5px;font-weight:500;color:var(--text);">Lập bảng thống kê chuyên đề và lỗi sai chi tiết, đối chiếu quy tắc làm bài chuẩn xác.</div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="most" data-val="C">
+                M
+              </button>
+            </div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn " data-q="0" data-type="least" data-val="C">
+                L
+              </button>
+            </div>
+          </div>
+        </div>
+
+          <div class="quiz-nav-bar no-print">
+            <button type="button" id="btn-prev-q" class="btn btn-outline" disabled="">← Câu trước</button>
+            <span id="single-q-hint" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Câu 1: Hãy chọn 1 MOST và 1 LEAST</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="btn-next-q" class="btn btn-navy">Câu tiếp theo →</button>
+              <a href="#chart-decoder" class="btn btn-primary">Xem Biểu đồ &amp; Giải mã</a>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <span style="font-size:11.5px;font-weight:700;color:#64748B;display:block;">Chuyển nhanh tới câu (Xanh ngọc = Đã chọn đủ MOST &amp; LEAST):</span>
+            <div class="dots-grid" id="quiz-dots-matrix"><button type="button" class="dot-btn current" data-jump="0">1</button><button type="button" class="dot-btn" data-jump="1">2</button><button type="button" class="dot-btn" data-jump="2">3</button><button type="button" class="dot-btn" data-jump="3">4</button><button type="button" class="dot-btn" data-jump="4">5</button><button type="button" class="dot-btn" data-jump="5">6</button><button type="button" class="dot-btn" data-jump="6">7</button><button type="button" class="dot-btn" data-jump="7">8</button><button type="button" class="dot-btn" data-jump="8">9</button><button type="button" class="dot-btn" data-jump="9">10</button><button type="button" class="dot-btn" data-jump="10">11</button><button type="button" class="dot-btn" data-jump="11">12</button><button type="button" class="dot-btn" data-jump="12">13</button><button type="button" class="dot-btn" data-jump="13">14</button><button type="button" class="dot-btn" data-jump="14">15</button><button type="button" class="dot-btn" data-jump="15">16</button><button type="button" class="dot-btn" data-jump="16">17</button><button type="button" class="dot-btn" data-jump="17">18</button><button type="button" class="dot-btn" data-jump="18">19</button><button type="button" class="dot-btn" data-jump="19">20</button></div>
+          </div>
+        </div>
+
+        <!-- Chế độ xem toàn bộ 20 câu -->
+        <div id="all-questions-view" class="hidden" style="max-height:640px;overflow-y:auto;padding-right:6px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 2: BIỂU ĐỒ TỰ NHIÊN / THÍCH ỨNG & HỆ THỐNG GIẢI MÃ TỰ ĐỘNG -->
+  <section id="chart-decoder" class="section-block section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Khu vực 02 • Biểu đồ Đường DISC &amp; Giải mã Chuyên sâu</span>
+          <h2 class="section-title" data-editable="sec2-title">Biểu đồ Tự nhiên (Graph II) vs. Thích ứng (Graph I) &amp; Giải mã Động</h2>
+          <p class="section-subtitle" data-editable="sec2-sub">
+            Đối chiếu xu hướng hành vi tự nhiên bên trong với hành vi đang điều chỉnh trước kỳ thi và kỳ vọng xung quanh (Midline năng lượng 50%).
+          </p>
+        </div>
+        <div class="chip-wrap no-print">
+          <button type="button" class="chip-btn active" data-chart-filter="BOTH">Cả 2 đường (So sánh)</button>
+          <button type="button" class="chip-btn" data-chart-filter="NATURAL">Chỉ Tự nhiên (Graph II)</button>
+          <button type="button" class="chip-btn" data-chart-filter="ADAPTED">Chỉ Thích ứng (Graph I)</button>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- Cột trái: Biểu đồ đường SVG + 4 thanh tỷ lệ + Chỉ số Độ căng thích ứng -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Đồ thị Năng lượng Hành vi</span>
+              <h3 style="font-size:18px;color:var(--navy);margin:2px 0 0;">So sánh Graph II (Tự nhiên) &amp; Graph I (Thích ứng)</h3>
+            </div>
+            <span id="badge-combo-type" class="badge-pill" style="background:var(--navy);color:#FCD34D;font-family:monospace;">Tổ hợp: C/D (Lớp 9)</span>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;font-weight:600;color:var(--text-muted);background:var(--bg);padding:10px 14px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">
+            <span><strong style="color:#0D9488;">━━</strong> Tự nhiên (Graph II - Nét liền)</span>
+            <span><strong style="color:#D97706;">┅┅</strong> Thích ứng (Graph I - Nét đứt)</span>
+            <span><strong style="color:#475569;">──</strong> Midline 50%</span>
+          </div>
+
+          <div class="svg-chart-shell">
+            <svg id="disc-svg-chart" viewBox="0 0 560 265" role="img" aria-label="Biểu đồ đường Tự nhiên và Thích ứng DISC">
+          <line x1="52" y1="30" x2="525" y2="30" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"></line>
+          <text x="44" y="34" text-anchor="end" font-size="10.5" font-weight="600" fill="#64748B">100%</text>
+        
+          <line x1="52" y1="75" x2="525" y2="75" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"></line>
+          <text x="44" y="79" text-anchor="end" font-size="10.5" font-weight="600" fill="#64748B">75%</text>
+        
+          <line x1="52" y1="120" x2="525" y2="120" stroke="#334155" stroke-width="1.8"></line>
+          <text x="44" y="124" text-anchor="end" font-size="10.5" font-weight="800" fill="#0F2942">50%</text>
+        
+          <line x1="52" y1="165" x2="525" y2="165" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"></line>
+          <text x="44" y="169" text-anchor="end" font-size="10.5" font-weight="600" fill="#64748B">25%</text>
+        
+          <line x1="52" y1="210" x2="525" y2="210" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,3"></line>
+          <text x="44" y="214" text-anchor="end" font-size="10.5" font-weight="600" fill="#64748B">0%</text>
+        
+        <rect x="448" y="104" width="76" height="15" rx="4" fill="#0F2942"></rect>
+        <text x="486" y="114.5" text-anchor="middle" font-size="9" font-weight="800" fill="#FCD34D">MIDLINE 50%</text>
+      
+          <line x1="95" y1="30" x2="95" y2="210" stroke="#E2E8F0" stroke-width="1.2"></line>
+          <text x="95" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="#E11D48">D</text>
+          <text x="95" y="250" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Thống</text>
+        
+          <line x1="225" y1="30" x2="225" y2="210" stroke="#E2E8F0" stroke-width="1.2"></line>
+          <text x="225" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="#D97706">I</text>
+          <text x="225" y="250" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Ảnh</text>
+        
+          <line x1="355" y1="30" x2="355" y2="210" stroke="#E2E8F0" stroke-width="1.2"></line>
+          <text x="355" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">S</text>
+          <text x="355" y="250" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Kiên</text>
+        
+          <line x1="485" y1="30" x2="485" y2="210" stroke="#E2E8F0" stroke-width="1.2"></line>
+          <text x="485" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="#0284C7">C</text>
+          <text x="485" y="250" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Tuân</text>
+        <polyline fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points="95,161.4 225,183 355,168.6 485,147"></polyline>
+            <circle cx="95" cy="161.4" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="77" y="169.4" width="36" height="16" rx="4" fill="#0D9488"></rect>
+            <text x="95" y="180.9" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">27%</text>
+          
+            <circle cx="225" cy="183" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="207" y="191" width="36" height="16" rx="4" fill="#0D9488"></rect>
+            <text x="225" y="202.5" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">15%</text>
+          
+            <circle cx="355" cy="168.6" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="337" y="176.6" width="36" height="16" rx="4" fill="#0D9488"></rect>
+            <text x="355" y="188.1" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">23%</text>
+          
+            <circle cx="485" cy="147" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="467" y="155" width="36" height="16" rx="4" fill="#0D9488"></rect>
+            <text x="485" y="166.5" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">35%</text>
+          <polyline fill="none" stroke="#D97706" stroke-width="3.2" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round" points="95,168.6 225,175.8 355,170.4 485,143.4"></polyline>
+            <circle cx="95" cy="168.6" r="5.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="77" y="144.6" width="36" height="16" rx="4" fill="#D97706"></rect>
+            <text x="95" y="156.1" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">23%</text>
+          
+            <circle cx="225" cy="175.8" r="5.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="207" y="151.8" width="36" height="16" rx="4" fill="#D97706"></rect>
+            <text x="225" y="163.3" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">19%</text>
+          
+            <circle cx="355" cy="170.4" r="5.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="337" y="146.4" width="36" height="16" rx="4" fill="#D97706"></rect>
+            <text x="355" y="157.9" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">22%</text>
+          
+            <circle cx="485" cy="143.4" r="5.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2"></circle>
+            <rect x="467" y="119.4" width="36" height="16" rx="4" fill="#D97706"></rect>
+            <text x="485" y="130.9" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">37%</text>
+          </svg>
+          </div>
+
+          <!-- Phổ điểm tổng hợp Graph III -->
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <span class="control-label">Phổ điểm Tổng hợp (Graph III — Trung bình Tự nhiên &amp; Thích ứng)</span>
+            <div class="disc-bar-item">
+              <div class="disc-bar-label"><span style="color:var(--rose);">D — Dominance (Thống trị / Chủ động)</span><span id="txt-bar-d">25%</span></div>
+              <div class="disc-bar-track"><div id="fill-bar-d" class="disc-bar-fill" style="background: var(--rose); width: 25%;"></div></div>
+            </div>
+            <div class="disc-bar-item">
+              <div class="disc-bar-label"><span style="color:var(--amber);">I — Influence (Ảnh hưởng / Kết nối)</span><span id="txt-bar-i">17%</span></div>
+              <div class="disc-bar-track"><div id="fill-bar-i" class="disc-bar-fill" style="background: rgb(245, 158, 11); width: 17%;"></div></div>
+            </div>
+            <div class="disc-bar-item">
+              <div class="disc-bar-label"><span style="color:var(--emerald);">S — Steadiness (Kiên định / Ổn định)</span><span id="txt-bar-s">23%</span></div>
+              <div class="disc-bar-track"><div id="fill-bar-s" class="disc-bar-fill" style="background: var(--emerald); width: 23%;"></div></div>
+            </div>
+            <div class="disc-bar-item" style="margin-bottom:0;">
+              <div class="disc-bar-label"><span style="color:var(--sky);">C — Conscientiousness (Tuân thủ / Logic)</span><span id="txt-bar-c">36%</span></div>
+              <div class="disc-bar-track"><div id="fill-bar-c" class="disc-bar-fill" style="background: var(--sky); width: 36%;"></div></div>
+            </div>
+          </div>
+
+          <div id="adaptation-shift-card" style="margin-top:16px;background:var(--amber-soft);border:1px solid #FCD34D;border-radius:14px;padding:14px;font-size:13px;color:#78350F;"><strong>Chỉ số Độ căng thích ứng (Adaptation Shift): 6% — Mức hài hòa cao.</strong> Hành vi tự nhiên (Graph II) và hành vi thích ứng (Graph I) tương đối đồng nhất, ít chịu xung đột nội tâm.</div>
+        </div>
+
+        <!-- Cột phải: Giải mã tự động "Biểu đồ của bạn nói lên điều gì?" + 3 Nhóm ngành + Kế hoạch 3 tháng -->
+        <div>
+          <div class="decoder-panel" style="margin-top:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:12px;margin-bottom:14px;">
+              <h3 style="font-size:18px;color:#FCD34D;margin:0;">Biểu đồ của bạn nói lên điều gì?</h3>
+              <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:8px;color:#5EEAD4;">Δ = Thích ứng − Tự nhiên</span>
+            </div>
+
+            <p id="decode-overview-text" style="font-size:13.5px;color:#F1F5F9;background:rgba(255,255,255,0.08);padding:12px 14px;border-radius:12px;margin-bottom:14px;">Ở ngưỡng cửa <strong>Lớp 9</strong>, hồ sơ tổng hợp nghiêng về tổ hợp <strong>C/D</strong> với độ căng thích ứng <strong>6%</strong>. Biểu đồ cho thấy cách bạn điều tiết năng lượng giữa nhu cầu tự nhiên bên trong và kỳ vọng học tập/gia đình bên ngoài.</p>
+
+            <div class="signal-box signal-amber">
+              <strong style="color:#FCD34D;display:block;margin-bottom:4px;">1. Chiều đang gồng / tăng cường (Δ ≥ +10%):</strong>
+              <span id="decode-amp-text">Không có trục nào bị đẩy tăng quá mức (tất cả Δ &lt; +10%). Bạn giữ được nhịp năng lượng tự nhiên khá cân bằng.</span>
+            </div>
+
+            <div class="signal-box signal-rose">
+              <strong style="color:#FDA4AF;display:block;margin-bottom:4px;">2. Chiều đang kìm nén / thu hẹp (Δ ≤ −10%):</strong>
+              <span id="decode-sup-text">Không có trục nào bị kìm nén sâu (tất cả Δ &gt; −10%). Các nhu cầu hành vi cốt lõi đang được biểu đạt thông suốt.</span>
+            </div>
+
+            <div class="signal-box signal-teal">
+              <strong style="color:#5EEAD4;display:block;margin-bottom:4px;">3. Vùng ổn định &amp; Điểm tựa cốt lõi (|Δ| &lt; 10%):</strong>
+              <span id="decode-stable-text"><strong>D (Thống trị) (-4%):</strong> Mức độ chủ động và định hướng mục tiêu nhất quán từ bên trong ra bên ngoài — điểm tựa đáng tin cậy khi chọn môi trường học/nghề.<br><strong>I (Ảnh hưởng) (+4%):</strong> Khả năng giao tiếp và kết nối tự nhiên hài hòa với bối cảnh hiện tại — phát huy tốt trong hoạt động nhóm và phỏng vấn.<br><strong>S (Kiên định) (-1%):</strong> Sự điềm tĩnh, kiên trì và đáng tin cậy giữ mức ổn định cao — nền tảng vững vàng cho lộ trình học tập dài hạn.<br><strong>C (Tuân thủ) (+2%):</strong> Tư duy phân tích, logic và tính chuẩn mực duy trì nhất quán — giúp đánh giá ngành nghề có căn cứ khoa học rõ ràng.</span>
+            </div>
+
+            <table class="decode-table">
+              <thead>
+                <tr>
+                  <th>Trục</th>
+                  <th>Tự nhiên</th>
+                  <th>Thích ứng</th>
+                  <th>Độ lệch Δ</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="decode-table-body">
+          <tr>
+            <td><strong>D (Thống trị)</strong></td>
+            <td>27%</td>
+            <td>23%</td>
+            <td><strong>-4%</strong></td>
+            <td>Ổn định</td>
+          </tr>
+        
+          <tr>
+            <td><strong>I (Ảnh hưởng)</strong></td>
+            <td>15%</td>
+            <td>19%</td>
+            <td><strong>+4%</strong></td>
+            <td>Ổn định</td>
+          </tr>
+        
+          <tr>
+            <td><strong>S (Kiên định)</strong></td>
+            <td>23%</td>
+            <td>22%</td>
+            <td><strong>-1%</strong></td>
+            <td>Ổn định</td>
+          </tr>
+        
+          <tr>
+            <td><strong>C (Tuân thủ)</strong></td>
+            <td>35%</td>
+            <td>37%</td>
+            <td><strong>+2%</strong></td>
+            <td>Ổn định</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+
+          <!-- Xếp hạng 3 nhóm ngành kiểm chứng + Kế hoạch 3 tháng + Gợi ý phụ huynh -->
+          <div class="card" style="margin-top:20px;">
+            <h3 style="font-size:17px;color:var(--navy);margin-bottom:6px;">Top 3 Nhóm ngành Gợi ý Kiểm chứng (Không gán 1 nghề duy nhất)</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+              Xếp hạng động dựa trên phổ DISC, cụm môn quan tâm, phong cách làm việc và ngưỡng cửa <strong id="career-grade-label">Lớp 9</strong>:
+            </p>
+            <div id="dynamic-careers-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:13.5px;color:var(--navy);">1. Kỹ thuật, Công nghệ Thông tin &amp; Phân tích Dữ liệu</strong>
+            <span style="font-size:11px;font-weight:800;background:var(--teal-soft);color:var(--teal-dark);padding:2px 8px;border-radius:6px;">Độ khớp: 106</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Ở Lớp 9: Cân nhắc ban Khoa học Tự nhiên/Tin học hoặc trường chuyên/nghề có nền tảng toán – tư duy logic.</p>
+        </div>
+      
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:13.5px;color:var(--navy);">2. Kỹ thuật Thực hành, Cơ khí – Điện tử &amp; Dịch vụ Chuyên môn</strong>
+            <span style="font-size:11px;font-weight:800;background:var(--teal-soft);color:var(--teal-dark);padding:2px 8px;border-radius:6px;">Độ khớp: 100</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Ở Lớp 9: Lựa chọn phân luồng thực tiễn nếu bạn thích thực hành tay nghề và muốn sớm làm chủ kỹ năng nghề.</p>
+        </div>
+      
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:13.5px;color:var(--navy);">3. Y tế – Chăm sóc Sức khỏe, Sinh học &amp; Môi trường</strong>
+            <span style="font-size:11px;font-weight:800;background:var(--teal-soft);color:var(--teal-dark);padding:2px 8px;border-radius:6px;">Độ khớp: 60</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Ở Lớp 9: Đánh giá nền tảng Hóa – Sinh – Khoa học tự nhiên và sức bền học tập dài hạn.</p>
+        </div>
+      </div>
+
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
+              <strong style="font-size:13px;color:var(--teal-dark);display:block;margin-bottom:6px;">Kế hoạch hành động 3 tháng (Mốc rà soát mỗi 4–6 tuần):</strong>
+              <div id="dynamic-plan-list" style="font-size:12.5px;color:var(--text);display:flex;flex-direction:column;gap:6px;">
+        <div><strong>• Tuần 1–4 (Khoanh vùng):</strong> Đối chiếu phổ DISC (C/D) với học lực Lớp 9 để chốt 2–3 nhóm nghề ưu tiên, tránh chọn theo đám đông.</div>
+        <div><strong>• Tuần 5–8 (Rà soát 4–6 tuần &amp; Trải nghiệm):</strong> Tham gia 1 buổi giao lưu mentor/người làm nghề hoặc nhiệm vụ mô phỏng thực tế; điều chỉnh nếu thấy lệch kỳ vọng.</div>
+        <div><strong>• Tuần 9–12 (Tổng kết 3 tháng):</strong> Đánh giá mức độ phù hợp, cập nhật kế hoạch học tập và tổ chức buổi trao đổi thống nhất cùng phụ huynh.</div>
+      </div>
+            </div>
+
+            <div style="background:var(--navy);color:#FFFFFF;border-radius:14px;padding:14px;font-size:12.5px;">
+              <strong style="color:#FCD34D;display:block;margin-bottom:4px;">Gợi ý giao tiếp dành cho Phụ huynh (38–48 tuổi):</strong>
+              <span id="dynamic-parent-tip" style="color:#E2E8F0;">Gia đình cởi mở nhưng thiếu thông tin: Phụ huynh và học sinh (C/D) nên cùng tham khảo dữ liệu đào tạo, học phí và gặp người làm nghề thực tế trước khi chốt lựa chọn.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 3: NHÂN TƯỚNG HỌC & TƯỚNG THÁI HỌC ỨNG DỤNG -->
+  <section id="physiognomy" class="section-block section-white">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker" style="background:var(--amber-soft);color:#92400E;">Khu vực 03 • Tham khảo Tự nguyện • Tách bạch 100%</span>
+          <h2 class="section-title" data-editable="sec3-title">Nhân tướng học &amp; Tướng thái học Ứng dụng (Khoa học &amp; Nhân văn)</h2>
+          <p class="section-subtitle" data-editable="sec3-sub">
+            Tiếp cận dưới góc độ ngôn ngữ hình thái, khí chất học (Temperament) và biểu cảm giao tiếp phi ngôn từ để rèn luyện phong thái phỏng vấn—<strong>không bói toán, không định mệnh và tách rời hoàn toàn khỏi kết luận chọn ngành</strong>.
+          </p>
+        </div>
+
+        <div class="switch-box no-print">
+          <div>
+            <strong id="physio-state-text" style="display:block;font-size:13px;color:var(--teal-dark);">Đang mở tham khảo tự nguyện</strong>
+            <span style="font-size:11.5px;color:var(--text-muted);">Bật/tắt độc lập bất cứ lúc nào</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chk-physio-toggle" checked="">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="physio-content-area">
+        <!-- Tam đình -->
+        <h3 style="font-size:18px;color:var(--navy);margin-bottom:14px;">1. Phân tích Tam đình dưới góc nhìn Khí chất &amp; Biểu cảm Tư duy</h3>
+        <div class="grid-3" style="margin-bottom:28px;">
+          <div class="card-soft" data-editable="tam-dinh-1">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Thượng đình</span>
+            <h4 style="font-size:16px;color:var(--navy);margin:4px 0 8px;">Vùng Tư duy &amp; Quan sát Trí tuệ</h4>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">Phản ánh thói quen tập trung chú ý, cách đặt câu hỏi phân tích và biểu cảm cơ trán khi xử lý vấn đề học thuật phức tạp.</p>
+          </div>
+          <div class="card-soft" data-editable="tam-dinh-2">
+            <span style="font-size:11.5px;font-weight:800;color:var(--amber);text-transform:uppercase;">Trung đình</span>
+            <h4 style="font-size:16px;color:var(--navy);margin:4px 0 8px;">Vùng Ý chí, Thực thi &amp; Tương tác</h4>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">Thể hiện mức độ chủ động đối thoại, sự tự tin khi trình bày quan điểm cá nhân và khả năng phối hợp trong tập thể.</p>
+          </div>
+          <div class="card-soft" data-editable="tam-dinh-3">
+            <span style="font-size:11.5px;font-weight:800;color:var(--sky);text-transform:uppercase;">Hạ đình</span>
+            <h4 style="font-size:16px;color:var(--navy);margin:4px 0 8px;">Vùng Sức bền &amp; Thích nghi Thực tiễn</h4>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;">Gắn với sự điềm tĩnh khi thực hành, khả năng giữ nhịp bền bỉ trong các dự án dài hạn và kiểm soát cảm xúc dưới áp lực.</p>
+          </div>
+        </div>
+
+        <!-- Ngũ quan -->
+        <h3 style="font-size:18px;color:var(--navy);margin-bottom:14px;">2. Ngũ quan trong Giao tiếp Phi ngôn từ &amp; Thần thái</h3>
+        <div class="grid-4" style="margin-bottom:32px;">
+          <div class="card-soft">
+            <strong style="color:var(--emerald);font-size:12px;">NHĨ (TAI / LẮNG NGHE)</strong>
+            <h4 style="font-size:15px;margin:4px 0 6px;color:var(--navy);">Tiếp nhận &amp; Thấu cảm</h4>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Thói quen lắng nghe trọn vẹn thông tin, không ngắt lời vội vàng và tôn trọng góc nhìn của người đối thoại.</p>
+          </div>
+          <div class="card-soft">
+            <strong style="color:var(--sky);font-size:12px;">MỤC (ÁNH MẮT)</strong>
+            <h4 style="font-size:15px;margin:4px 0 6px;color:var(--navy);">Tập trung &amp; Thần thái</h4>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Độ định tĩnh, sự cởi mở và mức độ kết nối ánh nhìn khi trao đổi 1-1 hoặc thuyết trình trước hội đồng.</p>
+          </div>
+          <div class="card-soft">
+            <strong style="color:var(--rose);font-size:12px;">TỴ (CHÍNH KIẾN)</strong>
+            <h4 style="font-size:15px;margin:4px 0 6px;color:var(--navy);">Tự chủ &amp; Nhất quán</h4>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Khả năng giữ vững lập trường cá nhân, không dễ dao động bởi trào lưu đám đông thiếu kiểm chứng.</p>
+          </div>
+          <div class="card-soft">
+            <strong style="color:var(--amber);font-size:12px;">KHẨU (LỜI NÓI)</strong>
+            <h4 style="font-size:15px;margin:4px 0 6px;color:var(--navy);">Khẩu khí &amp; Diễn đạt</h4>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Nhịp độ giọng nói, cách tổ chức ý mạch lạc và sự truyền cảm khi trình bày mục tiêu nghề nghiệp.</p>
+          </div>
+        </div>
+
+        <!-- Công cụ Tự quan sát 4 chiều -->
+        <div class="grid-2 card-soft" style="align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <span style="font-size:12px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">3. Công cụ Tự quan sát 4 Chiều</span>
+              <h3 style="font-size:19px;color:var(--navy);margin:4px 0 0;">Đối chiếu Thần thái Bên ngoài với Hồ sơ DISC Bên trong</h3>
+            </div>
+
+            <div>
+              <label for="obs-1" class="control-label">Chiều 1: Ánh mắt &amp; Sự tập trung</label>
+              <select id="obs-1" class="form-select">
+                <option value="SC" selected="">Ánh mắt định tĩnh, quan sát kỹ và giữ tập trung ổn định (Thiên hướng S/C)</option>
+                <option value="D">Ánh mắt trực diện, tập trung thẳng vào trọng tâm mục tiêu (Thiên hướng D)</option>
+                <option value="I">Ánh mắt linh hoạt, thân thiện, giàu tương tác cảm xúc (Thiên hướng I)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="obs-2" class="control-label">Chiều 2: Khẩu khí &amp; Nhịp nói</label>
+              <select id="obs-2" class="form-select">
+                <option value="D">Dứt khoát, ngắn gọn, đi thẳng vào giải pháp (Thiên hướng D)</option>
+                <option value="I">Sinh động, giàu ngữ điệu, truyền cảm hứng (Thiên hướng I)</option>
+                <option value="S">Từ tốn, nhẹ nhàng, chú trọng sự hài hòa (Thiên hướng S)</option>
+                <option value="C" selected="">Rõ ràng, mạch lạc, cân nhắc tính chính xác (Thiên hướng C)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="obs-3" class="control-label">Chiều 3: Tư thế &amp; Cử chỉ</label>
+              <select id="obs-3" class="form-select">
+                <option value="D">Tư thế thẳng, chủ động dẫn dắt trao đổi (Thiên hướng D)</option>
+                <option value="I">Cử chỉ tay cởi mở, linh hoạt theo câu chuyện (Thiên hướng I)</option>
+                <option value="S" selected="">Điềm đạm, lắng nghe kiên nhẫn, giữ nhịp ổn định (Thiên hướng S)</option>
+                <option value="C">Chỉnh chu, tập trung ghi chép và đối chiếu chi tiết (Thiên hướng C)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="obs-4" class="control-label">Chiều 4: Biểu cảm khi chịu áp lực</label>
+              <select id="obs-4" class="form-select">
+                <option value="D">Tập trung cao độ, phản ứng nhanh để xử lý tình huống (Thiên hướng D)</option>
+                <option value="I">Tìm cách trao đổi, chia sẻ để giải tỏa căng thẳng (Thiên hướng I)</option>
+                <option value="S" selected="">Giữ vẻ điềm tĩnh bên ngoài, xử lý nội tâm từ tốn (Thiên hướng S)</option>
+                <option value="C">Rà soát kỹ dữ kiện, thận trọng kiểm tra rủi ro (Thiên hướng C)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <span style="font-size:11.5px;font-weight:800;color:var(--amber);text-transform:uppercase;">Kết quả Đối chiếu Tự quan sát</span>
+              <h4 id="physio-out-title" style="font-size:18px;color:var(--navy);margin:4px 0 8px;">Thần thái Điềm tĩnh, Chừng mực &amp; Cẩn trọng (Biểu hiện S/C)</h4>
+              <p id="physio-out-desc" style="font-size:13.5px;color:var(--text-muted);margin:0;">Biểu hiện phi ngôn từ nghiêng về sự bình tĩnh, lắng nghe kỹ lưỡng, dáng ngồi ổn định và cân nhắc trước khi phát biểu.</p>
+            </div>
+
+            <div style="background:var(--sky-soft);border:1px solid #BAE6FD;border-radius:12px;padding:14px;font-size:13px;">
+              <strong style="color:var(--navy);display:block;margin-bottom:4px;">Độ thống nhất với Hồ sơ DISC hiện tại:</strong>
+              <span id="physio-out-align" style="color:#0C4A6E;"><strong>Thống nhất cao:</strong> Phong thái biểu đạt bên ngoài (SC) tương đồng với xu hướng hành vi <strong>C/D</strong> bên trong.</span>
+            </div>
+
+            <div style="background:var(--teal-soft);border:1px solid #99F6E4;border-radius:12px;padding:14px;font-size:13px;">
+              <strong style="color:var(--teal-dark);display:block;margin-bottom:4px;">Gợi ý Rèn luyện Phỏng vấn Tuyển sinh &amp; Học bổng:</strong>
+              <span id="physio-out-tip" style="color:#134E4A;">Khi phỏng vấn tuyển sinh/học bổng, hãy chủ động giao tiếp ánh mắt tự tin và nêu thẳng luận điểm chính ngay từ câu đầu tiên.</span>
+            </div>
+
+            <div style="background:var(--amber-soft);border:1px solid #FDE68A;border-radius:12px;padding:13px;font-size:12.5px;color:#78350F;">
+              <strong>Nguyên tắc "Tâm sinh tướng":</strong> Thần thái tự tin được hình thành từ tri thức, sự chuẩn bị bài bản và rèn luyện giao tiếp mỗi ngày—không phải định mệnh cố định.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 4: QUY TRÌNH 5 BƯỚC & NGÂN HÀNG CÂU HỎI KHAI THÁC SÂU 3 CHIỀU -->
+  <section id="process-qbank" class="section-block section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Khu vực 04 • Quy trình Chuẩn &amp; Ngân hàng Đối thoại</span>
+          <h2 class="section-title" data-editable="sec4-title">Quy trình 5 Bước Khép kín &amp; Câu hỏi Khai thác Sâu 3 Chiều</h2>
+          <p class="section-subtitle" data-editable="sec4-sub">
+            Chuẩn hóa toàn bộ hành trình từ khảo sát, giải mã DISC, khoanh vùng nghề, trải nghiệm thực địa đến theo dõi 3 tháng; phân định ranh giới rõ ràng với tham vấn tâm lý học đường chuyên sâu.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-5" style="margin-bottom:24px;">
+        <div class="card">
+          <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);">BƯỚC 01</span>
+          <h3 style="font-size:15.5px;color:var(--navy);margin:6px 0;">Khảo sát &amp; Hồ sơ bảo mật</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Thu thập học lực, sở thích, điều kiện gia đình; bảo mật dữ liệu cá nhân học sinh.</p>
+        </div>
+        <div class="card">
+          <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);">BƯỚC 02</span>
+          <h3 style="font-size:15.5px;color:var(--navy);margin:6px 0;">Khám phá bản thân</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Giải mã DISC MOST/LEAST kết hợp tham khảo nhân học tự nguyện và đối chiếu thực tế.</p>
+        </div>
+        <div class="card">
+          <span style="font-size:11.5px;font-weight:800;color:var(--amber);">BƯỚC 03</span>
+          <h3 style="font-size:15.5px;color:var(--navy);margin:6px 0;">Khoanh vùng 2–3 nhóm nghề</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">So sánh tiêu chí công việc, đào tạo và năng lực để chọn 2–3 hướng ưu tiên.</p>
+        </div>
+        <div class="card">
+          <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);">BƯỚC 04</span>
+          <h3 style="font-size:15.5px;color:var(--navy);margin:6px 0;">Trải nghiệm nghề thực tế</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Gặp gỡ mentor/người làm nghề, tham quan hoặc thử nhiệm vụ mô phỏng an toàn.</p>
+        </div>
+        <div class="card">
+          <span style="font-size:11.5px;font-weight:800;color:var(--navy);">BƯỚC 05</span>
+          <h3 style="font-size:15.5px;color:var(--navy);margin:6px 0;">Kế hoạch 3 tháng (4–6 tuần)</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">Lập mục tiêu cụ thể, rà soát mỗi 4–6 tuần cùng gia đình và tổng kết tiến bộ.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--navy);color:#FFFFFF;border-radius:16px;padding:18px 22px;margin-bottom:32px;font-size:13.5px;">
+        <strong style="color:#FCD34D;">Ranh giới Chuyên môn Bắt buộc:</strong> Tư vấn hướng nghiệp tập trung vào khám phá bản thân, lựa chọn ngành nghề và lập lộ trình học tập; mọi trường hợp có dấu hiệu lo âu kéo dài hoặc khủng hoảng tâm lý vượt phạm vi hướng nghiệp đều được kết nối chuyển tuyến tới đơn vị/chuyên gia tham vấn tâm lý học đường chuyên sâu.
+      </div>
+
+      <!-- Ngân hàng câu hỏi lọc động -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <div>
+            <h3 style="font-size:19px;color:var(--navy);margin:0;">Ngân hàng Câu hỏi Khai thác Sâu 3 Chiều</h3>
+            <span id="qbank-status-sub" style="font-size:12.5px;color:var(--teal-dark);font-weight:700;">Đang hiển thị cho bối cảnh: Lớp 9 • Tổ hợp DISC C/D</span>
+          </div>
+          <div class="chip-wrap no-print" id="qbank-main-tabs">
+            <button type="button" class="chip-btn active" data-qdim="students">1. Học sinh (Theo D / I / S / C)</button>
+            <button type="button" class="chip-btn" data-qdim="parents">2. Phụ huynh (38–48 tuổi)</button>
+            <button type="button" class="chip-btn" data-qdim="experience">3. Kiểm chứng Trải nghiệm thực tế</button>
+          </div>
+        </div>
+
+        <div id="qbank-disc-filter" class="chip-wrap no-print" style="margin-bottom:18px;">
+          <button type="button" class="chip-btn" data-subdisc="D">Nhóm D (Thống trị)</button>
+          <button type="button" class="chip-btn" data-subdisc="I">Nhóm I (Ảnh hưởng)</button>
+          <button type="button" class="chip-btn" data-subdisc="S">Nhóm S (Kiên định)</button>
+          <button type="button" class="chip-btn active" data-subdisc="C">Nhóm C (Tuân thủ)</button>
+        </div>
+
+        <div id="qbank-cards-grid" class="grid-2">
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Chiều sâu chuyên môn</span>
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;">#1</span>
+          </div>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin:0;">Lĩnh vực kiến thức hoặc quy trình nào khiến bạn càng phân tích kỹ càng thấy cuốn hút?</p>
+        </div>
+      
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Vượt qua do dự</span>
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;">#2</span>
+          </div>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin:0;">Khi chưa thể có 100% thông tin chắc chắn về tương lai, tiêu chí nào đủ để bạn tự tin bước thử?</p>
+        </div>
+      
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Áp lực hoàn hảo</span>
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;">#3</span>
+          </div>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin:0;">Áp lực điểm số cao có đang khiến bạn bỏ qua những thế mạnh thực hành khác của bản thân không?</p>
+        </div>
+      
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Kiểm chứng thực tế</span>
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;">#4</span>
+          </div>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin:0;">Ngoài việc đọc tài liệu và xem chỉ tiêu, trải nghiệm thực tế nào giúp bạn kiểm chứng cảm xúc thật?</p>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KHU VỰC 5: MÔ HÌNH B2C / B2B / CSR & KHỞI TẠO MÃ HỒ SƠ SỐ LBN-2026-XXXX -->
+  <section id="model-portal" class="section-block section-white">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Khu vực 05 • Phân khúc Dịch vụ &amp; Hồ sơ Số</span>
+          <h2 class="section-title" data-editable="sec5-title">Mô hình B2C / B2B / CSR &amp; Khởi tạo Mã Hồ sơ Số</h2>
+          <p class="section-subtitle" data-editable="sec5-sub">
+            Vận hành tinh gọn không mặt bằng cố định giai đoạn đầu; kết hợp trực tiếp theo buổi/trường đối tác và trực tuyến toàn quốc.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:40px;">
+        <div class="card" style="border:2px solid var(--teal);display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">Phân khúc B2C • Cá nhân</span>
+            <h3 style="font-size:20px;color:var(--navy);margin:6px 0;" data-editable="pkg1-title">Gói Tư vấn Hướng nghiệp 1-1</h3>
+            <div style="font-size:28px;font-weight:800;color:var(--navy);margin:10px 0;" data-editable="pkg1-price">1.200.000đ <span style="font-size:13px;font-weight:500;color:var(--text-muted);">/ gói</span></div>
+            <p style="font-size:13.5px;color:var(--text-muted);" data-editable="pkg1-desc">
+              Dành cho học sinh lớp 9 &amp; 12 cùng phụ huynh (38–48 tuổi): trọn quy trình 5 bước, báo cáo MOST/LEAST, trải nghiệm nghề và theo dõi 3 tháng (rà soát mỗi 4–6 tuần).
+            </p>
+          </div>
+          <a href="#record-form-section" class="btn btn-primary no-print" data-choose-pkg="Gói Tư vấn Cá nhân 1-1 (B2C - 1.200.000đ)" style="width:100%;margin-top:16px;">Chọn gói B2C</a>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;">Phân khúc B2B • Nhà trường</span>
+            <h3 style="font-size:20px;color:var(--navy);margin:6px 0;" data-editable="pkg2-title">Chương trình Nhóm tại Trường</h3>
+            <div style="font-size:28px;font-weight:800;color:var(--navy);margin:10px 0;" data-editable="pkg2-price">5.000.000đ <span style="font-size:13px;font-weight:500;color:var(--text-muted);">/ chương trình</span></div>
+            <p style="font-size:13.5px;color:var(--text-muted);" data-editable="pkg2-desc">
+              Phối hợp trường THCS, THPT tổ chức chuyên đề hướng nghiệp trải nghiệm theo quy mô nhóm, khám phá phong cách DISC và giao lưu trực tiếp với người làm nghề.
+            </p>
+          </div>
+          <a href="#record-form-section" class="btn btn-navy no-print" data-choose-pkg="Chương trình Nhóm tại Trường THCS/THPT (B2B - 5.000.000đ)" style="width:100%;margin-top:16px;">Chọn gói B2B</a>
+        </div>
+
+        <div class="card" style="background:var(--amber-soft);border-color:#FCD34D;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <span style="font-size:11.5px;font-weight:800;color:#92400E;text-transform:uppercase;">Phân khúc CSR • Cộng đồng</span>
+            <h3 style="font-size:20px;color:var(--navy);margin:6px 0;" data-editable="pkg3-title">Học bổng Miễn / Giảm Phí</h3>
+            <div style="font-size:28px;font-weight:800;color:#B45309;margin:10px 0;" data-editable="pkg3-price">Xét duyệt hỗ trợ</div>
+            <p style="font-size:13.5px;color:#78350F;" data-editable="pkg3-desc">
+              Dành các suất miễn, giảm phí cho học sinh có hoàn cảnh khó khăn nhằm đảm bảo cơ hội tiếp cận giáo dục công bằng, gắn với Mục tiêu Phát triển Bền vững <strong>SDG 1, 4 và 10</strong>.
+            </p>
+          </div>
+          <a href="#record-form-section" class="btn btn-amber no-print" data-choose-pkg="Suất Miễn / Giảm phí Xét duyệt (CSR - SDG 1, 4, 10)" style="width:100%;margin-top:16px;">Đăng ký xét duyệt CSR</a>
+        </div>
+      </div>
+
+      <!-- Khởi tạo mã hồ sơ số LBN-2026-XXXX -->
+      <div id="record-form-section" class="portal-box">
+        <div>
+          <span class="badge-pill" style="background:rgba(255,255,255,0.12);color:#FCD34D;margin-bottom:14px;">Quản trị Hồ sơ Số Bảo mật</span>
+          <h3 style="font-size:28px;line-height:1.25;margin-bottom:14px;">
+            Đăng ký Tư vấn &amp; Cấp Mã Hồ sơ <span style="color:#FCD34D;font-family:monospace;">LBN-2026-XXXX</span>
+          </h3>
+          <p style="font-size:14px;color:#CBD5E1;margin-bottom:18px;">
+            Hệ thống tự động đính kèm kết quả phân tích <strong>DISC (Graph I, II, III)</strong>, <strong>Độ căng thích ứng</strong>, <strong>3 nhóm ngành gợi ý</strong> và kết quả <strong>Tự quan sát Nhân tướng học Ứng dụng</strong> (nếu đang bật) để xuất phiếu tóm tắt ngay lập tức.
+          </p>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:16px;font-size:13px;color:#E2E8F0;">
+            <strong style="color:#5EEAD4;display:block;margin-bottom:4px;">Cam kết Bảo mật &amp; Quyền tự quyết</strong>
+            Dữ liệu học sinh chỉ dùng cho mục đích tư vấn hướng nghiệp và chỉ chia sẻ với phụ huynh trong phạm vi hai bên thống nhất.
+          </div>
+        </div>
+
+        <div class="portal-form-card">
+          <form id="form-digital-record">
+            <div class="form-row-2">
+              <div>
+                <label for="inp-name" class="control-label">Họ và tên người đăng ký *</label>
+                <input type="text" id="inp-name" class="form-input" required="" placeholder="VD: Nguyễn Minh Anh">
+              </div>
+              <div>
+                <label for="inp-role" class="control-label">Đối tượng tham gia *</label>
+                <select id="inp-role" class="form-select">
+                  <option value="Học sinh Lớp 9 (14–15 tuổi)">Học sinh Lớp 9 (14–15 tuổi)</option>
+                  <option value="Học sinh Lớp 12 (17–18 tuổi)" selected="">Học sinh Lớp 12 (17–18 tuổi)</option>
+                  <option value="Phụ huynh học sinh (38–48 tuổi)">Phụ huynh học sinh (38–48 tuổi)</option>
+                  <option value="Đại diện Trường THCS / THPT (B2B)">Đại diện Trường THCS / THPT (B2B)</option>
+                  <option value="Học sinh xét duyệt học bổng (CSR)">Học sinh xét duyệt học bổng (CSR)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label for="inp-contact" class="control-label">Số điện thoại / Email *</label>
+                <input type="text" id="inp-contact" class="form-input" required="" placeholder="VD: 0912 345 678">
+              </div>
+              <div>
+                <label for="inp-package" class="control-label">Gói dịch vụ lựa chọn</label>
+                <select id="inp-package" class="form-select">
+                  <option value="Gói Tư vấn Cá nhân 1-1 (B2C - 1.200.000đ)">Gói Tư vấn Cá nhân 1-1 (B2C - 1.200.000đ)</option>
+                  <option value="Chương trình Nhóm tại Trường THCS/THPT (B2B - 5.000.000đ)">Chương trình Nhóm tại Trường THCS/THPT (B2B - 5.000.000đ)</option>
+                  <option value="Suất Miễn / Giảm phí Xét duyệt (CSR - SDG 1, 4, 10)">Suất Miễn / Giảm phí Xét duyệt (CSR - SDG 1, 4, 10)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label for="inp-attached" class="control-label" style="margin:0;">Hồ sơ phân tích động đính kèm tự động</label>
+                <button type="button" id="btn-refresh-attached" style="border:none;background:none;color:var(--teal-dark);font-size:12px;font-weight:700;cursor:pointer;">↻ Đồng bộ kết quả mới nhất</button>
+              </div>
+              <textarea id="inp-attached" rows="3" class="form-textarea" style="background:var(--bg);font-size:12.5px;"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:14.5px;">
+              Khởi tạo Hồ sơ Số &amp; Nhận Mã LBN-2026-XXXX
+            </button>
+          </form>
+
+          <div id="record-output-card" class="success-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #6EE7B7;padding-bottom:10px;margin-bottom:10px;">
+              <strong style="font-size:15px;">✓ Hồ sơ Số đã được khởi tạo thành công</strong>
+              <span id="out-record-code" style="background:var(--navy);color:#FCD34D;padding:4px 10px;border-radius:8px;font-family:monospace;font-weight:800;font-size:13px;"></span>
+            </div>
+            <div id="out-record-details" style="font-size:13px;line-height:1.65;"></div>
+            <button type="button" id="btn-new-record" style="margin-top:10px;border:none;background:none;color:var(--teal-dark);font-weight:800;font-size:12.5px;cursor:pointer;padding:0;">
+              + Khởi tạo một hồ sơ khác
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-editable="footer-left">
+        <strong style="color:#FFFFFF;">La Bàn Nghề Nghiệp</strong> — Trung tâm Tư vấn Hướng nghiệp cho Học sinh THCS &amp; THPT qua DISC và Nhân học
+      </div>
+      <div>
+        Marston (1928) • Everything DiSC • MOST/LEAST • SDG 1, 4, 10
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU 20 CÂU HỎI MOST / LEAST TÌNH HUỐNG HỌC ĐƯỜNG LỚP 9 & LỚP 12
+    // =========================================================================
+    const discQuestions = [
+      { tag: "Lớp 9 & 12 • Ôn thi & Mục tiêu", q: "1. Khi bước vào giai đoạn ôn thi chuyển cấp (lớp 9) hoặc tốt nghiệp/đại học (lớp 12), cách hành động giống bạn nhất là:", opts: [
+        { t: "Chốt mục tiêu điểm số rõ ràng và tập trung xử lý phần kiến thức quyết định kết quả.", v: "D" },
+        { t: "Rủ bạn học nhóm hoặc trao đổi sôi nổi để giữ tinh thần hào hứng, đỡ căng thẳng.", v: "I" },
+        { t: "Duy trì thời gian biểu đều đặn mỗi ngày, đi từng bước chắc chắn để giữ sức bền.", v: "S" },
+        { t: "Lập bảng thống kê chuyên đề và lỗi sai chi tiết, đối chiếu quy tắc làm bài chuẩn xác.", v: "C" }
+      ]},
+      { tag: "Lớp 9 • Phân luồng sau THCS", q: "2. Trước ngã rẽ phân luồng sau lớp 9 (THPT công lập, trường chuyên, tư thục hay giáo dục nghề nghiệp), bạn thường:", opts: [
+        { t: "Muốn tự đưa ra lựa chọn dứt khoát dựa trên mục tiêu bứt phá của bản thân.", v: "D" },
+        { t: "Hào hứng tìm hiểu môi trường mới năng động, nhiều hoạt động giao lưu tập thể.", v: "I" },
+        { t: "Ưu tiên môi trường quen thuộc, hài hòa và có sự đồng thuận, an tâm từ gia đình.", v: "S" },
+        { t: "So sánh kỹ điểm chuẩn, tổ hợp môn, học phí và lộ trình dài hạn trước khi chọn.", v: "C" }
+      ]},
+      { tag: "Lớp 12 • Chọn ngành & Trường", q: "3. Khi cân nhắc ngành học và trường đào tạo ở lớp 12, yếu tố thu hút bạn nhất là:", opts: [
+        { t: "Cơ hội tạo tác động rõ rệt, môi trường cạnh tranh tích cực và thăng tiến.", v: "D" },
+        { t: "Môi trường cởi mở, được giao tiếp nhiều, sáng tạo và kết nối cộng đồng.", v: "I" },
+        { t: "Tính ổn định, môi trường hợp tác thân thiện và giá trị hỗ trợ con người.", v: "S" },
+        { t: "Chiều sâu chuyên môn, quy trình bài bản và tính chính xác, minh bạch của ngành.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Trao đổi với Cha mẹ", q: "4. Khi cha mẹ kỳ vọng một định hướng khác với mong muốn hiện tại của bạn, phản ứng tự nhiên của bạn là:", opts: [
+        { t: "Nêu thẳng quan điểm cá nhân và đề nghị được tự chịu trách nhiệm với lựa chọn.", v: "D" },
+        { t: "Trò chuyện cởi mở, chia sẻ cảm xúc và kể ví dụ thực tế để thuyết phục cha mẹ.", v: "I" },
+        { t: "Gật đầu lắng nghe trước để giữ hòa khí gia đình, dù trong lòng còn băn khoăn.", v: "S" },
+        { t: "Chuẩn bị dữ liệu về ngành học, cơ hội nghề nghiệp và chi phí để trao đổi có căn cứ.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Dự án & Làm việc nhóm", q: "5. Trong một dự án hoặc bài thuyết trình nhóm ở trường, vai trò bạn thường đảm nhận là:", opts: [
+        { t: "Phân công công việc, giữ nhịp tiến độ và thúc đẩy nhóm hoàn thành mục tiêu.", v: "D" },
+        { t: "Đóng góp ý tưởng sôi nổi, khuấy động tinh thần và kết nối các thành viên.", v: "I" },
+        { t: "Hỗ trợ đồng đội, lắng nghe ý kiến và đảm bảo phần việc được giao chạy đều đặn.", v: "S" },
+        { t: "Kiểm tra số liệu, rà soát chất lượng nội dung và hoàn thiện chi tiết kỹ thuật.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Xử lý bài tập khó", q: "6. Khi gặp dạng bài tập khó hoặc đề thi thử gây lúng túng, bạn có xu hướng:", opts: [
+        { t: "Xông vào giải quyết phần cốt lõi ngay, thử phương án nhanh để vượt chướng ngại.", v: "D" },
+        { t: "Trao đổi với bạn bè hoặc thầy cô để tìm cách tiếp cận sinh động, dễ hiểu hơn.", v: "I" },
+        { t: "Giữ nhịp bình tĩnh, làm từ phần nền tảng quen thuộc để tránh bị cuống.", v: "S" },
+        { t: "Đọc kỹ từng giả thiết, phân tích cấu trúc bài và kiểm tra nguyên nhân sai sót.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Làn sóng 'Ngành hot'", q: "7. Khi bạn bè rủ đăng ký chung nguyện vọng hoặc chạy theo 'ngành hot' trên mạng xã hội, bạn:", opts: [
+        { t: "Giữ lập trường riêng nếu thấy hướng đó không phục vụ mục tiêu của bản thân.", v: "D" },
+        { t: "Thấy hào hứng với trào lưu nhưng vẫn muốn thể hiện dấu ấn cá nhân riêng.", v: "I" },
+        { t: "Dễ phân vân vì ngại tách khỏi nhóm bạn thân hoặc sợ mất sự an toàn quen thuộc.", v: "S" },
+        { t: "Đặt câu hỏi kiểm chứng tính thực tế và mức độ phù hợp với năng lực của chính mình.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Tiếp nhận góp ý", q: "8. Khi nhận góp ý từ giáo viên hoặc chuyên viên hướng nghiệp về điểm cần cải thiện, bạn:", opts: [
+        { t: "Muốn nghe trọng tâm vấn đề và cách khắc phục nhanh nhất để áp dụng ngay.", v: "D" },
+        { t: "Cảm thấy dễ tiếp thu hơn khi có sự khích lệ và trao đổi hai chiều cởi mở.", v: "I" },
+        { t: "Lắng nghe nhẹ nhàng, tiếp nhận từ tốn và điều chỉnh dần theo nhịp độ của mình.", v: "S" },
+        { t: "Hỏi kỹ tiêu chí đánh giá và ví dụ cụ thể để đảm bảo hiểu đúng chuẩn mực.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Áp lực điểm số", q: "9. Khi áp lực điểm số và kỳ vọng xung quanh tăng cao trước kỳ thi quan trọng, bạn thường:", opts: [
+        { t: "Tăng cường độ tự ép bản thân đạt kết quả cao, dễ bực bội nếu bị gián đoạn.", v: "D" },
+        { t: "Tìm sự chia sẻ, động viên từ người thân hoặc bạn bè để giải tỏa cảm xúc.", v: "I" },
+        { t: "Giữ vẻ ngoài bình thường, tự chịu áp lực âm thầm để mọi người yên tâm.", v: "S" },
+        { t: "Rà soát quá kỹ từng chi tiết nhỏ và dễ suy nghĩ nhiều về các kịch bản rủi ro.", v: "C" }
+      ]},
+      { tag: "Lớp 12 • Trải nghiệm thực tế", q: "10. Khi tham gia hoạt động trải nghiệm nghề nghiệp (tham quan, gặp mentor, mô phỏng công việc), bạn chú ý nhất đến:", opts: [
+        { t: "Thử thách thực tế, quyền ra quyết định và cơ hội bứt phá của người làm nghề.", v: "D" },
+        { t: "Không khí giao tiếp, văn hóa đội ngũ và các câu chuyện thực tế sinh động.", v: "I" },
+        { t: "Sự ổn định, nhịp làm việc hằng ngày và mức độ hỗ trợ lẫn nhau trong môi trường đó.", v: "S" },
+        { t: "Quy trình chuyên môn, yêu cầu kỹ năng chuẩn xác và lộ trình phát triển nghề nghiệp.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Kế hoạch 3 tháng", q: "11. Khi lập kế hoạch hành động 3 tháng cho định hướng học tập – nghề nghiệp, bạn ưu tiên:", opts: [
+        { t: "Các cột mốc mục tiêu rõ ràng, có tính thử thách để đo lường kết quả.", v: "D" },
+        { t: "Các hoạt động trải nghiệm phong phú, có sự tương tác và truyền cảm hứng.", v: "I" },
+        { t: "Lịch trình thực tế, vừa sức và có sự đồng hành, rà soát đều đặn mỗi 4–6 tuần.", v: "S" },
+        { t: "Kế hoạch chi tiết từng bước, có tiêu chí đánh giá cụ thể và phương án dự phòng.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Bất đồng quan điểm", q: "12. Khi nhóm bạn bất đồng quan điểm trong việc chọn chủ đề hoặc chia việc, bạn thường:", opts: [
+        { t: "Đề xuất phương án chốt nhanh để kịp tiến độ chung.", v: "D" },
+        { t: "Hòa giải bằng sự vui vẻ, linh hoạt và tìm cách dung hòa ý kiến mọi người.", v: "I" },
+        { t: "Chấp nhận nhượng bộ để giữ sự êm ấm, tránh căng thẳng kéo dài.", v: "S" },
+        { t: "Đề nghị phân tích ưu – nhược điểm từng phương án dựa trên dữ kiện cụ thể.", v: "C" }
+      ]},
+      { tag: "Lớp 9 • Chuyển môi trường học", q: "13. Khi nghĩ đến việc bước vào môi trường học tập mới sau lớp 9, điều khiến bạn quan tâm nhất là:", opts: [
+        { t: "Mình có thể tự chủ và khẳng định năng lực của bản thân ở môi trường mới không.", v: "D" },
+        { t: "Mình có dễ làm quen bạn mới, tham gia câu lạc bộ và hoạt động tập thể không.", v: "I" },
+        { t: "Môi trường mới có thân thiện, ổn định và giúp mình thích nghi từ từ được không.", v: "S" },
+        { t: "Chương trình học, tổ hợp môn và phương pháp đánh giá có rõ ràng, minh bạch không.", v: "C" }
+      ]},
+      { tag: "Lớp 12 • Tương lai sau THPT", q: "14. Khi hình dung cuộc sống sinh viên và định hướng nghề nghiệp sau lớp 12, bạn mong muốn:", opts: [
+        { t: "Tự do định hướng mục tiêu, chủ động nắm bắt cơ hội và thử thách bản thân.", v: "D" },
+        { t: "Mở rộng mối quan hệ, trải nghiệm nhiều lĩnh vực và sống năng động.", v: "I" },
+        { t: "Có nền tảng vững vàng, đồng đội đáng tin cậy và lộ trình phát triển bền bỉ.", v: "S" },
+        { t: "Làm chủ kiến thức chuyên môn, làm việc có quy chuẩn và hạn chế sai sót.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Thiếu thông tin", q: "15. Khi tìm hiểu một ngành nghề mới mà thông tin thực tế chưa đầy đủ, bạn thường:", opts: [
+        { t: "Dám thử nghiệm sớm để tự rút kinh nghiệm thực tế.", v: "D" },
+        { t: "Hỏi thêm anh chị khóa trên hoặc người đang làm nghề để nghe chia sẻ trực tiếp.", v: "I" },
+        { t: "Cần thêm thời gian quan sát và trao đổi với gia đình trước khi nghiêng về lựa chọn đó.", v: "S" },
+        { t: "Tiếp tục tìm tài liệu, số liệu kiểm chứng cho đến khi thấy đủ cơ sở hợp lý.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Điều chỉnh sai sót", q: "16. Khi đưa ra một lựa chọn học tập hoặc dự án chưa đạt kết quả như mong muốn, bạn thường:", opts: [
+        { t: "Nhanh chóng chuyển sang phương án mới để không bị chậm nhịp.", v: "D" },
+        { t: "Chia sẻ để vơi bớt tiếc nuối và tìm nguồn động viên tiếp tục.", v: "I" },
+        { t: "Tự rút kinh nghiệm lặng lẽ và kiên trì điều chỉnh từng chút một.", v: "S" },
+        { t: "Phân tích kỹ chuỗi nguyên nhân để lần sau không lặp lại sai sót tương tự.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Nhiệm vụ yêu thích", q: "17. Trong lớp học hoặc câu lạc bộ, kiểu nhiệm vụ khiến bạn thấy hứng thú hơn cả là:", opts: [
+        { t: "Điều phối mục tiêu, ra quyết định và chịu trách nhiệm về kết quả chung.", v: "D" },
+        { t: "MC, kết nối khách mời, truyền thông hoặc tạo không khí gắn kết cho sự kiện.", v: "I" },
+        { t: "Hỗ trợ hậu cần, chăm sóc thành viên và giữ sự ổn định cho hoạt động.", v: "S" },
+        { t: "Lập kế hoạch chi tiết, tổng hợp dữ liệu, kiểm tra chất lượng và quy trình.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Định nghĩa thành công", q: "18. Với bạn, một bước tiến 'đúng hướng' trong giai đoạn hiện tại có nghĩa là:", opts: [
+        { t: "Đạt được mục tiêu rõ ràng và làm chủ được quyết định của chính mình.", v: "D" },
+        { t: "Được học tập, giao lưu và phát triển trong môi trường truyền cảm hứng.", v: "I" },
+        { t: "Cảm thấy an tâm, vững vàng và tiến bộ đều đặn mà không bị kiệt sức.", v: "S" },
+        { t: "Hiểu rõ năng lực bản thân, có căn cứ chọn ngành và lộ trình thực hiện bài bản.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Buổi tư vấn 1-1", q: "19. Trong một buổi tư vấn hướng nghiệp 1-1, điều giúp bạn mở lòng chia sẻ nhiều nhất là:", opts: [
+        { t: "Chuyên viên tôn trọng quyền tự quyết, không áp đặt và đi thẳng vào vấn đề.", v: "D" },
+        { t: "Chuyên viên trò chuyện thân thiện, cởi mở và khơi gợi nhiều góc nhìn mới.", v: "I" },
+        { t: "Chuyên viên lắng nghe kiên nhẫn, tôn trọng nhịp độ và thấu hiểu áp lực gia đình.", v: "S" },
+        { t: "Chuyên viên phân tích rõ ràng, có cơ sở khoa học và đưa tiêu chí so sánh cụ thể.", v: "C" }
+      ]},
+      { tag: "Lớp 9 & 12 • Hành động kiểm chứng", q: "20. Sau khi khoanh vùng 2–3 nhóm nghề tiềm năng, bước tiếp theo bạn thấy hữu ích nhất là:", opts: [
+        { t: "Thử ngay một nhiệm vụ mô phỏng thực tế để kiểm chứng mức độ phù hợp.", v: "D" },
+        { t: "Trò chuyện trực tiếp với người đang làm nghề để hỏi về trải nghiệm thật.", v: "I" },
+        { t: "Lập kế hoạch 3 tháng nhẹ nhàng, có mốc rà soát 4–6 tuần cùng gia đình.", v: "S" },
+        { t: "Đối chiếu yêu cầu kỹ năng, môn học và lộ trình đào tạo của từng nhóm nghề.", v: "C" }
+      ]}
+    ];
+
+    // =========================================================================
+    // 2. TRẠNG THÁI ĐỘNG CỦA ỨNG DỤNG
+    // =========================================================================
+    const state = {
+      grade: "Lớp 12",
+      parentStyle: "open",
+      pressures: ["family_grade"],
+      workstyles: ["analytical", "practical"],
+      interests: ["stem"],
+      answers: discQuestions.map(() => ({ most: null, least: null })),
+      currentQ: 0,
+      viewAllQ: false,
+      chartFilter: "BOTH",
+      qbankDim: "students",
+      qbankDisc: "D",
+      graphs: {
+        G1: { D: 30, I: 20, S: 20, C: 30 },
+        G2: { D: 25, I: 20, S: 22, C: 33 },
+        G3: { D: 28, I: 20, S: 21, C: 31 },
+        combo: "C/D",
+        shiftPct: 8
+      }
+    };
+
+    const labelsMap = {
+      pressures: {
+        family_grade: "Áp lực điểm số & kỳ vọng gia đình",
+        wrong_cost: "Sợ chọn sai / lãng phí chi phí",
+        peer_trend: "Theo trào lưu 'ngành hot' / bạn bè",
+        lack_info: "Thiếu trải nghiệm nghề thực tế",
+        exam_shift: "Căng thẳng ôn thi chuyển cấp"
+      },
+      workstyles: {
+        analytical: "Độc lập & phân tích sâu",
+        teamwork: "Làm việc nhóm & thuyết trình",
+        practical: "Thực hành & trải nghiệm thực tế",
+        structured: "Quy trình rõ ràng & ổn định",
+        creative: "Thử thách & sáng tạo linh hoạt"
+      },
+      interests: {
+        stem: "Khoa học - Kỹ thuật - Công nghệ",
+        business: "Kinh tế - Quản trị - Kinh doanh",
+        media: "Truyền thông - Nghệ thuật - Thiết kế",
+        social: "Xã hội - Tâm lý - Giáo dục",
+        health: "Y tế - Chăm sóc sức khỏe - Môi trường",
+        vocational: "Kỹ thuật thực hành - Dịch vụ chuyên môn"
+      }
+    };
+
+    const careerCatalog = [
+      {
+        title: "Kỹ thuật, Công nghệ Thông tin & Phân tích Dữ liệu",
+        interests: ["stem"],
+        weights: { D: 1.1, I: 0.5, S: 1.0, C: 1.5 },
+        styles: ["analytical", "practical", "structured"],
+        note9: "Ở Lớp 9: Cân nhắc ban Khoa học Tự nhiên/Tin học hoặc trường chuyên/nghề có nền tảng toán – tư duy logic.",
+        note12: "Ở Lớp 12: Đối chiếu tổ hợp xét tuyển Toán – Lý – Tin và thử giải 1 bài toán phân tích dữ liệu / dự án mini."
+      },
+      {
+        title: "Kinh tế, Quản trị Dự án & Phát triển Kinh doanh",
+        interests: ["business"],
+        weights: { D: 1.5, I: 1.3, S: 0.7, C: 1.0 },
+        styles: ["teamwork", "creative", "practical"],
+        note9: "Ở Lớp 9: Rèn kỹ năng thuyết trình, làm việc nhóm và quản lý mục tiêu qua dự án học đường.",
+        note12: "Ở Lớp 12: Phân biệt rõ Kinh tế học, Quản trị, Marketing hay Tài chính qua trò chuyện với người làm nghề."
+      },
+      {
+        title: "Truyền thông, Sáng tạo Nội dung & Thiết kế Ứng dụng",
+        interests: ["media"],
+        weights: { D: 1.0, I: 1.5, S: 0.8, C: 1.0 },
+        styles: ["creative", "teamwork", "practical"],
+        note9: "Ở Lớp 9: Xây dựng bộ sản phẩm nhỏ (viết, thiết kế, video) để kiểm chứng tính kỷ luật ngoài giờ giải trí.",
+        note12: "Ở Lớp 12: Thử sức hoàn thành 1 sản phẩm truyền thông/thiết kế có thời hạn chặt chẽ để đo khả năng chịu áp lực."
+      },
+      {
+        title: "Tâm lý học Ứng dụng, Giáo dục & Phát triển Con người",
+        interests: ["social"],
+        weights: { D: 0.8, I: 1.3, S: 1.5, C: 1.1 },
+        styles: ["teamwork", "structured", "practical"],
+        note9: "Ở Lớp 9: Thử vai trò hỗ trợ bạn học hoặc điều phối thảo luận nhóm nhỏ có hướng dẫn.",
+        note12: "Ở Lớp 12: Tìm hiểu chương trình đào tạo tâm lý/sư phạm/công tác xã hội và trao đổi với chuyên viên trong ngành."
+      },
+      {
+        title: "Y tế – Chăm sóc Sức khỏe, Sinh học & Môi trường",
+        interests: ["health"],
+        weights: { D: 0.9, I: 0.9, S: 1.4, C: 1.4 },
+        styles: ["structured", "analytical", "practical"],
+        note9: "Ở Lớp 9: Đánh giá nền tảng Hóa – Sinh – Khoa học tự nhiên và sức bền học tập dài hạn.",
+        note12: "Ở Lớp 12: Đối chiếu kỹ thời gian đào tạo, tính kỷ luật và môi trường làm việc thực tế của lĩnh vực sức khỏe."
+      },
+      {
+        title: "Kỹ thuật Thực hành, Cơ khí – Điện tử & Dịch vụ Chuyên môn",
+        interests: ["vocational", "stem", "business"],
+        weights: { D: 1.2, I: 1.0, S: 1.3, C: 1.2 },
+        styles: ["practical", "structured", "creative"],
+        note9: "Ở Lớp 9: Lựa chọn phân luồng thực tiễn nếu bạn thích thực hành tay nghề và muốn sớm làm chủ kỹ năng nghề.",
+        note12: "Ở Lớp 12: Cân nhắc các chương trình cao đẳng/thực hành ứng dụng tập trung kỹ năng nghề và cơ hội việc làm sớm."
+      }
+    ];
+
+    // =========================================================================
+    // 3. TÍNH TOÁN GRAPH I, II, III & GIẢI MÃ TỰ ĐỘNG
+    // =========================================================================
+    function computeAll() {
+      const mostRaw = { D: 0, I: 0, S: 0, C: 0 };
+      const leastRaw = { D: 0, I: 0, S: 0, C: 0 };
+      let mostDone = 0;
+      let leastDone = 0;
+
+      state.answers.forEach(a => {
+        if (a.most) { mostRaw[a.most]++; mostDone++; }
+        if (a.least) { leastRaw[a.least]++; leastDone++; }
+      });
+
+      const nat = { D: 16, I: 16, S: 16, C: 16 };
+      const adp = { D: 16, I: 16, S: 16, C: 16 };
+
+      // Phong cách học/làm việc tác động mạnh vào Tự nhiên (Graph II)
+      if (state.workstyles.includes("analytical")) { nat.C += 14; adp.C += 10; }
+      if (state.workstyles.includes("teamwork")) { nat.I += 14; adp.I += 12; }
+      if (state.workstyles.includes("practical")) { nat.D += 9; nat.S += 9; adp.D += 8; }
+      if (state.workstyles.includes("structured")) { nat.S += 13; nat.C += 9; adp.S += 11; adp.C += 10; }
+      if (state.workstyles.includes("creative")) { nat.D += 11; nat.I += 11; adp.D += 9; adp.I += 10; }
+
+      // Lĩnh vực quan tâm
+      if (state.interests.includes("stem")) { nat.C += 9; nat.D += 5; adp.C += 9; }
+      if (state.interests.includes("business")) { nat.D += 9; nat.I += 8; adp.D += 10; adp.I += 8; }
+      if (state.interests.includes("media")) { nat.I += 11; adp.I += 10; }
+      if (state.interests.includes("social")) { nat.S += 10; nat.I += 7; adp.S += 9; }
+      if (state.interests.includes("health")) { nat.C += 8; nat.S += 8; adp.C += 9; adp.S += 8; }
+      if (state.interests.includes("vocational")) { nat.D += 7; nat.S += 9; adp.D += 7; adp.S += 8; }
+
+      // Áp lực & Tương tác phụ huynh tác động trực tiếp vào Thích ứng (Graph I)
+      if (state.pressures.includes("family_grade")) { adp.D += 14; adp.C += 12; adp.S += 6; }
+      if (state.pressures.includes("wrong_cost")) { adp.C += 15; adp.S += 7; }
+      if (state.pressures.includes("peer_trend")) { adp.I += 15; adp.S += 7; }
+      if (state.pressures.includes("lack_info")) { adp.C += 9; adp.I += 6; }
+      if (state.pressures.includes("exam_shift")) { adp.D += 12; adp.C += 11; }
+
+      if (state.parentStyle === "tight") { adp.C += 11; adp.S += 9; }
+      if (state.parentStyle === "autonomous") { nat.D += 9; adp.D += 7; }
+
+      // Cộng trọng số từ các câu MOST / LEAST đã làm
+      if (mostDone > 0) {
+        ["D", "I", "S", "C"].forEach(k => {
+          adp[k] += (mostRaw[k] / mostDone) * 260;
+        });
+      }
+      if (leastDone > 0) {
+        ["D", "I", "S", "C"].forEach(k => {
+          const inv = Math.max(0, leastDone - leastRaw[k]) / leastDone;
+          nat[k] += inv * 260;
+        });
+      }
+
+      const norm = (obj) => {
+        const total = obj.D + obj.I + obj.S + obj.C || 1;
+        return {
+          D: Math.round((obj.D / total) * 100),
+          I: Math.round((obj.I / total) * 100),
+          S: Math.round((obj.S / total) * 100),
+          C: Math.round((obj.C / total) * 100)
+        };
+      };
+
+      const G1 = norm(adp);
+      const G2 = norm(nat);
+      const G3 = {
+        D: Math.round((G1.D + G2.D) / 2),
+        I: Math.round((G1.I + G2.I) / 2),
+        S: Math.round((G1.S + G2.S) / 2),
+        C: Math.round((G1.C + G2.C) / 2)
+      };
+
+      const sorted = Object.entries(G3).sort((a, b) => b[1] - a[1]);
+      const combo = `${sorted[0][0]}/${sorted[1][0]}`;
+      const shiftPct = Math.round(
+        (Math.abs(G1.D - G2.D) + Math.abs(G1.I - G2.I) + Math.abs(G1.S - G2.S) + Math.abs(G1.C - G2.C)) / 2
+      );
+
+      state.graphs = { G1, G2, G3, combo, shiftPct };
+      renderAllUI();
+    }
+
+    function renderAllUI() {
+      renderContextSummary();
+      renderQuizUI();
+      renderChartsAndDecoder();
+      renderPhysioUI();
+      renderQBankUI();
+      syncAttachedRecord();
+    }
+
+    function renderContextSummary() {
+      const box = document.getElementById("context-live-box");
+      const pList = state.pressures.map(k => labelsMap.pressures[k]).join(", ") || "Chưa chọn";
+      const wList = state.workstyles.map(k => labelsMap.workstyles[k]).join(", ") || "Chưa chọn";
+      const iList = state.interests.map(k => labelsMap.interests[k]).join(", ") || "Chưa chọn";
+      const doneCount = state.answers.filter(a => a.most && a.least).length;
+
+      box.innerHTML = `
+        <strong style="color:#FCD34D;display:block;margin-bottom:4px;">TÓM TẮT DỮ LIỆU ĐẦU VÀO ĐANG PHÂN TÍCH</strong>
+        <div><strong>Ngưỡng cửa:</strong> ${state.grade} • <strong>Trắc nghiệm:</strong> ${doneCount}/20 câu MOST/LEAST</div>
+        <div><strong>Áp lực:</strong> ${pList}</div>
+        <div><strong>Phong cách:</strong> ${wList}</div>
+        <div><strong>Lĩnh vực:</strong> ${iList}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. HIỂN THỊ TRẮC NGHIỆM 20 CÂU MOST / LEAST
+    // =========================================================================
+    function buildQuestionRowsHTML(qIdx) {
+      const item = discQuestions[qIdx];
+      const ans = state.answers[qIdx];
+      return item.opts.map(opt => {
+        const isMost = ans.most === opt.v;
+        const isLeast = ans.least === opt.v;
+        const rowCls = isMost ? "ml-row is-most" : isLeast ? "ml-row is-least" : "ml-row";
+        return `
+          <div class="${rowCls}">
+            <div style="font-size:13.5px;font-weight:500;color:var(--text);">${opt.t}</div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn ${isMost ? 'most-selected' : ''}" data-q="${qIdx}" data-type="most" data-val="${opt.v}">
+                ${isMost ? '✓' : 'M'}
+              </button>
+            </div>
+            <div class="ml-circle-wrap">
+              <button type="button" class="ml-btn ${isLeast ? 'least-selected' : ''}" data-q="${qIdx}" data-type="least" data-val="${opt.v}">
+                ${isLeast ? '✕' : 'L'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleMLChoice(qIdx, type, val) {
+      const ans = state.answers[qIdx];
+      const alertBox = document.getElementById("quiz-duplicate-alert");
+
+      if (type === "most") {
+        if (ans.least === val) {
+          alertBox.classList.add("visible");
+          return;
+        }
+        alertBox.classList.remove("visible");
+        ans.most = ans.most === val ? null : val;
+      } else {
+        if (ans.most === val) {
+          alertBox.classList.add("visible");
+          return;
+        }
+        alertBox.classList.remove("visible");
+        ans.least = ans.least === val ? null : val;
+      }
+      computeAll();
+    }
+
+    function renderQuizUI() {
+      const doneCount = state.answers.filter(a => a.most && a.least).length;
+      document.getElementById("quiz-progress-label").textContent = `Tiến độ: ${doneCount} / 20 câu hoàn chỉnh`;
+      document.getElementById("quiz-progress-fill").style.width = `${(doneCount / 20) * 100}%`;
+
+      const cur = discQuestions[state.currentQ];
+      const curAns = state.answers[state.currentQ];
+      document.getElementById("quiz-tag").textContent = cur.tag;
+      document.getElementById("single-q-title").textContent = cur.q;
+      document.getElementById("single-q-rows").innerHTML = buildQuestionRowsHTML(state.currentQ);
+      document.getElementById("btn-prev-q").disabled = state.currentQ === 0;
+      document.getElementById("btn-next-q").disabled = state.currentQ === 19;
+
+      const hint = document.getElementById("single-q-hint");
+      if (curAns.most && curAns.least) {
+        hint.textContent = `Câu ${state.currentQ + 1}: Đã chọn MOST (${curAns.most}) & LEAST (${curAns.least})`;
+        hint.style.color = "var(--teal-dark)";
+      } else {
+        hint.textContent = `Câu ${state.currentQ + 1}: Hãy chọn 1 MOST và 1 LEAST`;
+        hint.style.color = "var(--text-muted)";
+      }
+
+      // Ma trận 20 nút nhảy nhanh
+      const dotsEl = document.getElementById("quiz-dots-matrix");
+      dotsEl.innerHTML = discQuestions.map((_, idx) => {
+        const isDone = state.answers[idx].most && state.answers[idx].least;
+        const cls = idx === state.currentQ ? "dot-btn current" : isDone ? "dot-btn done" : "dot-btn";
+        return `<button type="button" class="${cls}" data-jump="${idx}">${idx + 1}</button>`;
+      }).join("");
+
+      // Chế độ xem toàn bộ 20 câu
+      const allView = document.getElementById("all-questions-view");
+      if (state.viewAllQ) {
+        allView.innerHTML = discQuestions.map((item, idx) => `
+          <div style="padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:800;color:var(--teal-dark);margin-bottom:4px;">${item.tag}</div>
+            <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px;">${item.q}</div>
+            ${buildQuestionRowsHTML(idx)}
+          </div>
+        `).join("");
+      }
+
+      // Gắn sự kiện click cho các nút M/L và nút nhảy câu
+      document.querySelectorAll(".ml-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          handleMLChoice(Number(btn.dataset.q), btn.dataset.type, btn.dataset.val);
+        });
+      });
+
+      document.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentQ = Number(btn.dataset.jump);
+          document.getElementById("quiz-duplicate-alert").classList.remove("visible");
+          renderQuizUI();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. BIỂU ĐỒ SVG ĐƯỜNG TỰ NHIÊN / THÍCH ỨNG & GIẢI MÃ ĐỘNG
+    // =========================================================================
+    const axisDetails = {
+      D: {
+        label: "D (Thống trị)",
+        color: "#E11D48",
+        amp: "Đang đẩy cao tính quyết đoán, tự ép mình chạy nước rút điểm số/mục tiêu; dễ nóng vội hoặc căng thẳng nếu kết quả chưa như ý.",
+        sup: "Đang thu hẹp tính chủ động để chiều theo kỳ vọng gia đình/số đông; nên dành không gian tự quyết ở các mục tiêu nhỏ mỗi tuần.",
+        ok: "Mức độ chủ động và định hướng mục tiêu nhất quán từ bên trong ra bên ngoài — điểm tựa đáng tin cậy khi chọn môi trường học/nghề."
+      },
+      I: {
+        label: "I (Ảnh hưởng)",
+        color: "#D97706",
+        amp: "Đang cố tỏ ra cởi mở hoặc chạy theo sự sôi nổi của bạn bè; cần khoảng lặng riêng để kiểm tra nhu cầu thật của bản thân.",
+        sup: "Đang kìm nén nhu cầu kết nối, chia sẻ cảm xúc do áp lực ôn thi; nên duy trì trao đổi định kỳ với mentor hoặc bạn đồng hành.",
+        ok: "Khả năng giao tiếp và kết nối tự nhiên hài hòa với bối cảnh hiện tại — phát huy tốt trong hoạt động nhóm và phỏng vấn."
+      },
+      S: {
+        label: "S (Kiên định)",
+        color: "#059669",
+        amp: "Đang gồng mình nhẫn nhịn, 'gật đầu cho yên chuyện' trước kỳ vọng người lớn; cần tập diễn đạt rõ ranh giới và mong muốn cá nhân.",
+        sup: "Đang thu hẹp nhịp độ bình tĩnh, sức bền tự nhiên để chạy theo tiến độ gấp gáp; cần giữ lịch sinh hoạt đều đặn và mốc rà soát 4–6 tuần.",
+        ok: "Sự điềm tĩnh, kiên trì và đáng tin cậy giữ mức ổn định cao — nền tảng vững vàng cho lộ trình học tập dài hạn."
+      },
+      C: {
+        label: "C (Tuân thủ)",
+        color: "#0284C7",
+        amp: "Đang tự đặt tiêu chuẩn quá khắt khe, soi kỹ từng lỗi nhỏ (overthinking) trước áp lực điểm chuẩn; nên giới hạn thời gian cân nhắc.",
+        sup: "Đang tạm gác sự thận trọng phân tích dữ liệu để quyết định nhanh; cần kiểm tra lại học lực, chỉ tiêu và yêu cầu thực tế của 2–3 nhóm nghề.",
+        ok: "Tư duy phân tích, logic và tính chuẩn mực duy trì nhất quán — giúp đánh giá ngành nghề có căn cứ khoa học rõ ràng."
+      }
+    };
+
+    function renderChartsAndDecoder() {
+      const { G1, G2, G3, combo, shiftPct } = state.graphs;
+      document.getElementById("badge-combo-type").textContent = `Tổ hợp: ${combo} (${state.grade})`;
+
+      // Cập nhật 4 thanh Graph III
+      ["D", "I", "S", "C"].forEach(k => {
+        const low = k.toLowerCase();
+        document.getElementById(`txt-bar-${low}`).textContent = `${G3[k]}%`;
+        document.getElementById(`fill-bar-${low}`).style.width = `${G3[k]}%`;
+      });
+
+      // Chỉ số Độ căng thích ứng
+      const shiftCard = document.getElementById("adaptation-shift-card");
+      if (shiftPct >= 20) {
+        shiftCard.innerHTML = `<strong>Chỉ số Độ căng thích ứng (Adaptation Shift): ${shiftPct}% — Mức gồng ép cao.</strong> Hành vi thích ứng (Graph I) đang dịch chuyển đáng kể so với bản chất tự nhiên (Graph II). Cần giảm áp lực kỳ vọng và rà soát lộ trình từng bước 4–6 tuần.`;
+      } else if (shiftPct >= 10) {
+        shiftCard.innerHTML = `<strong>Chỉ số Độ căng thích ứng (Adaptation Shift): ${shiftPct}% — Mức điều tiết linh hoạt.</strong> Bạn đang có sự thích nghi vừa phải trước bối cảnh ${state.grade}, cần giữ cân bằng giữa mục tiêu và sức bền.`;
+      } else {
+        shiftCard.innerHTML = `<strong>Chỉ số Độ căng thích ứng (Adaptation Shift): ${shiftPct}% — Mức hài hòa cao.</strong> Hành vi tự nhiên (Graph II) và hành vi thích ứng (Graph I) tương đối đồng nhất, ít chịu xung đột nội tâm.`;
+      }
+
+      // Vẽ biểu đồ SVG căn giữa sắc nét
+      const svg = document.getElementById("disc-svg-chart");
+      const axes = ["D", "I", "S", "C"];
+      const xs = [95, 225, 355, 485];
+      const topY = 30;
+      const botY = 210;
+      const hY = botY - topY;
+      const yOf = (val) => botY - (Math.max(0, Math.min(100, val)) / 100) * hY;
+      const midY = yOf(50);
+
+      let out = [];
+      [100, 75, 50, 25, 0].forEach(lv => {
+        const y = yOf(lv);
+        const isMid = lv === 50;
+        out.push(`
+          <line x1="52" y1="${y}" x2="525" y2="${y}" stroke="${isMid ? '#334155' : '#CBD5E1'}" stroke-width="${isMid ? '1.8' : '1'}" ${isMid ? '' : 'stroke-dasharray="4,3"'} />
+          <text x="44" y="${y + 4}" text-anchor="end" font-size="10.5" font-weight="${isMid ? '800' : '600'}" fill="${isMid ? '#0F2942' : '#64748B'}">${lv}%</text>
+        `);
+      });
+
+      out.push(`
+        <rect x="448" y="${midY - 16}" width="76" height="15" rx="4" fill="#0F2942" />
+        <text x="486" y="${midY - 5.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#FCD34D">MIDLINE 50%</text>
+      `);
+
+      axes.forEach((ax, i) => {
+        const x = xs[i];
+        out.push(`
+          <line x1="${x}" y1="${topY}" x2="${x}" y2="${botY}" stroke="#E2E8F0" stroke-width="1.2" />
+          <text x="${x}" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="${axisDetails[ax].color}">${ax}</text>
+          <text x="${x}" y="250" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${axisDetails[ax].label.split(' ')[1].replace(/[()]/g, '')}</text>
+        `);
+      });
+
+      const natPts = axes.map((ax, i) => ({ x: xs[i], y: yOf(G2[ax]), v: G2[ax] }));
+      const adpPts = axes.map((ax, i) => ({ x: xs[i], y: yOf(G1[ax]), v: G1[ax] }));
+
+      if (state.chartFilter === "BOTH" || state.chartFilter === "NATURAL") {
+        out.push(`<polyline fill="none" stroke="#0D9488" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points="${natPts.map(p => `${p.x},${p.y}`).join(' ')}" />`);
+        natPts.forEach(p => {
+          out.push(`
+            <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="${p.x - 18}" y="${p.y + 8}" width="36" height="16" rx="4" fill="#0D9488" />
+            <text x="${p.x}" y="${p.y + 19.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">${p.v}%</text>
+          `);
+        });
+      }
+
+      if (state.chartFilter === "BOTH" || state.chartFilter === "ADAPTED") {
+        out.push(`<polyline fill="none" stroke="#D97706" stroke-width="3.2" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round" points="${adpPts.map(p => `${p.x},${p.y}`).join(' ')}" />`);
+        adpPts.forEach(p => {
+          out.push(`
+            <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#D97706" stroke="#FFFFFF" stroke-width="2" />
+            <rect x="${p.x - 18}" y="${p.y - 24}" width="36" height="16" rx="4" fill="#D97706" />
+            <text x="${p.x}" y="${p.y - 12.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">${p.v}%</text>
+          `);
+        });
+      }
+
+      svg.innerHTML = out.join("");
+
+      // Giải mã tự động 3 nhóm tín hiệu
+      const ampList = [];
+      const supList = [];
+      const okList = [];
+      const rowsHtml = axes.map(ax => {
+        const d = G1[ax] - G2[ax];
+        const dStr = d > 0 ? `+${d}%` : `${d}%`;
+        let stText = "Ổn định";
+        if (d >= 10) {
+          ampList.push(`<strong>${axisDetails[ax].label} (+${d}%):</strong> ${axisDetails[ax].amp}`);
+          stText = "Tăng cường / Gồng lên";
+        } else if (d <= -10) {
+          supList.push(`<strong>${axisDetails[ax].label} (${d}%):</strong> ${axisDetails[ax].sup}`);
+          stText = "Kìm nén / Thu hẹp";
+        } else {
+          okList.push(`<strong>${axisDetails[ax].label} (${dStr}):</strong> ${axisDetails[ax].ok}`);
+        }
+        return `
+          <tr>
+            <td><strong>${axisDetails[ax].label}</strong></td>
+            <td>${G2[ax]}%</td>
+            <td>${G1[ax]}%</td>
+            <td><strong>${dStr}</strong></td>
+            <td>${stText}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("decode-table-body").innerHTML = rowsHtml;
+      document.getElementById("decode-overview-text").innerHTML =
+        `Ở ngưỡng cửa <strong>${state.grade}</strong>, hồ sơ tổng hợp nghiêng về tổ hợp <strong>${combo}</strong> với độ căng thích ứng <strong>${shiftPct}%</strong>. Biểu đồ cho thấy cách bạn điều tiết năng lượng giữa nhu cầu tự nhiên bên trong và kỳ vọng học tập/gia đình bên ngoài.`;
+
+      document.getElementById("decode-amp-text").innerHTML = ampList.length
+        ? ampList.join("<br>")
+        : "Không có trục nào bị đẩy tăng quá mức (tất cả Δ < +10%). Bạn giữ được nhịp năng lượng tự nhiên khá cân bằng.";
+
+      document.getElementById("decode-sup-text").innerHTML = supList.length
+        ? supList.join("<br>")
+        : "Không có trục nào bị kìm nén sâu (tất cả Δ > −10%). Các nhu cầu hành vi cốt lõi đang được biểu đạt thông suốt.";
+
+      document.getElementById("decode-stable-text").innerHTML = okList.length
+        ? okList.join("<br>")
+        : "Cả 4 trục đều đang dịch chuyển mạnh do áp lực chuyển cấp; chuyên viên sẽ đồng hành giúp bạn tìm lại điểm neo tự nhiên trước khi chốt ngành.";
+
+      // Xếp hạng 3 nhóm ngành động
+      document.getElementById("career-grade-label").textContent = state.grade;
+      const top1 = combo.split("/")[0];
+      const top2 = combo.split("/")[1];
+
+      const rankedCareers = careerCatalog.map(c => {
+        let score = 0;
+        c.interests.forEach(i => { if (state.interests.includes(i)) score += 42; });
+        c.styles.forEach(s => { if (state.workstyles.includes(s)) score += 12; });
+        score += (c.weights[top1] || 1) * 18 + (c.weights[top2] || 1) * 12;
+        if (state.grade === "Lớp 9" && c.interests.includes("vocational")) score += 10;
+        return { ...c, score: Math.round(score) };
+      }).sort((a, b) => b.score - a.score).slice(0, 3);
+
+      document.getElementById("dynamic-careers-list").innerHTML = rankedCareers.map((c, idx) => `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong style="font-size:13.5px;color:var(--navy);">${idx + 1}. ${c.title}</strong>
+            <span style="font-size:11px;font-weight:800;background:var(--teal-soft);color:var(--teal-dark);padding:2px 8px;border-radius:6px;">Độ khớp: ${c.score}</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0;">${state.grade === "Lớp 9" ? c.note9 : c.note12}</p>
+        </div>
+      `).join("");
+
+      // Kế hoạch 3 tháng động
+      document.getElementById("dynamic-plan-list").innerHTML = `
+        <div><strong>• Tuần 1–4 (Khoanh vùng):</strong> Đối chiếu phổ DISC (${combo}) với học lực ${state.grade} để chốt 2–3 nhóm nghề ưu tiên, tránh chọn theo đám đông.</div>
+        <div><strong>• Tuần 5–8 (Rà soát 4–6 tuần &amp; Trải nghiệm):</strong> Tham gia 1 buổi giao lưu mentor/người làm nghề hoặc nhiệm vụ mô phỏng thực tế; điều chỉnh nếu thấy lệch kỳ vọng.</div>
+        <div><strong>• Tuần 9–12 (Tổng kết 3 tháng):</strong> Đánh giá mức độ phù hợp, cập nhật kế hoạch học tập và tổ chức buổi trao đổi thống nhất cùng phụ huynh.</div>
+      `;
+
+      // Gợi ý cho phụ huynh động
+      const parentMap = {
+        tight: `Gia đình đang định hướng chặt: Phụ huynh (38–48 tuổi) nên chuyển từ "quyết định thay con" sang lắng nghe con (${combo}) trình bày tiêu chí so sánh 2–3 nhóm nghề và cùng rà soát sau 4–6 tuần.`,
+        open: `Gia đình cởi mở nhưng thiếu thông tin: Phụ huynh và học sinh (${combo}) nên cùng tham khảo dữ liệu đào tạo, học phí và gặp người làm nghề thực tế trước khi chốt lựa chọn.`,
+        autonomous: `Học sinh có xu hướng tự lập cao (${combo}): Phụ huynh nên duy trì các cuộc trò chuyện ngắn định kỳ mỗi 4–6 tuần để làm điểm tựa tinh thần và đối chiếu thực tế.`,
+        csr: `Gia đình ưu tiên tối ưu chi phí: Tập trung lộ trình tư vấn tinh gọn, minh bạch và xét duyệt hỗ trợ học bổng cộng đồng (CSR — SDG 1, 4, 10) để con yên tâm trải nghiệm.`
+      };
+      document.getElementById("dynamic-parent-tip").textContent = parentMap[state.parentStyle] || parentMap.open;
+    }
+
+    // =========================================================================
+    // 6. NHÂN TƯỚNG HỌC ỨNG DỤNG (TỰ QUAN SÁT 4 CHIỀU)
+    // =========================================================================
+    function renderPhysioUI() {
+      const enabled = document.getElementById("chk-physio-toggle").checked;
+      const area = document.getElementById("physio-content-area");
+      const label = document.getElementById("physio-state-text");
+
+      if (enabled) {
+        area.classList.remove("hidden");
+        label.textContent = "Đang mở tham khảo tự nguyện";
+        label.style.color = "var(--teal-dark)";
+      } else {
+        area.classList.add("hidden");
+        label.textContent = "Đang tắt tham khảo (Chỉ dùng DISC khoa học)";
+        label.style.color = "var(--text-muted)";
+        return;
+      }
+
+      const vals = ["obs-1", "obs-2", "obs-3", "obs-4"].map(id => document.getElementById(id).value);
+      const activeSignals = vals.filter(v => v === "D" || v === "I").length;
+
+      let title = "";
+      let desc = "";
+      let tip = "";
+      let extGroup = "SC";
+
+      if (activeSignals >= 3) {
+        extGroup = "DI";
+        title = "Thần thái Chủ động & Tương tác Năng động (Biểu hiện D/I)";
+        desc = "Ngôn ngữ hình thái thể hiện sự dứt khoát, ánh mắt trực diện và nhịp điệu giao tiếp giàu tính kết nối.";
+        tip = "Khi phỏng vấn tuyển sinh/học bổng, hãy kết hợp nhịp nói chừng mực và lắng nghe trọn vẹn câu hỏi để tạo chiều sâu thuyết phục.";
+      } else if (activeSignals <= 1) {
+        extGroup = "SC";
+        title = "Thần thái Điềm tĩnh, Chừng mực & Cẩn trọng (Biểu hiện S/C)";
+        desc = "Biểu hiện phi ngôn từ nghiêng về sự bình tĩnh, lắng nghe kỹ lưỡng, dáng ngồi ổn định và cân nhắc trước khi phát biểu.";
+        tip = "Khi phỏng vấn tuyển sinh/học bổng, hãy chủ động giao tiếp ánh mắt tự tin và nêu thẳng luận điểm chính ngay từ câu đầu tiên.";
+      } else {
+        extGroup = "MIX";
+        title = "Thần thái Linh hoạt & Cân bằng Theo Bối cảnh";
+        desc = "Sự kết hợp hài hòa giữa khả năng lắng nghe điềm đạm và sự chủ động trao đổi tùy theo yêu cầu tình huống.";
+        tip = "Chuẩn bị sẵn 2–3 ví dụ thực tế từ quá trình học tập/hoạt động để trình bày mạch lạc và tự nhiên.";
+      }
+
+      document.getElementById("physio-out-title").textContent = title;
+      document.getElementById("physio-out-desc").textContent = desc;
+      document.getElementById("physio-out-tip").textContent = tip;
+
+      const combo = state.graphs.combo;
+      const isDiscDI = combo.startsWith("D") || combo.startsWith("I");
+      let alignMsg = "";
+      if (extGroup === "MIX") {
+        alignMsg = `Thần thái quan sát bên ngoài đang ở trạng thái cân bằng, bổ trợ hài hòa cho tổ hợp <strong>${combo}</strong> trên DISC.`;
+      } else if ((extGroup === "DI" && isDiscDI) || (extGroup === "SC" && !isDiscDI)) {
+        alignMsg = `<strong>Thống nhất cao:</strong> Phong thái biểu đạt bên ngoài (${extGroup}) tương đồng với xu hướng hành vi <strong>${combo}</strong> bên trong.`;
+      } else {
+        alignMsg = `<strong>Có độ lệch giữa biểu hiện bên ngoài (${extGroup}) và hồ sơ DISC (${combo}):</strong> Cho thấy học sinh đang điều chỉnh phong thái giao tiếp theo môi trường; chuyên viên sẽ trao đổi thêm để giúp em tự tin là chính mình.`;
+      }
+      document.getElementById("physio-out-align").innerHTML = alignMsg;
+    }
+
+    // =========================================================================
+    // 7. NGÂN HÀNG CÂU HỎI KHAI THÁC SÂU 3 CHIỀU
+    // =========================================================================
+    const qbankItems = {
+      students: {
+        D: [
+          { tag: "Tự chủ & Mục tiêu", q: "Nếu tự quyết định bước đi sắp tới mà không chạy theo 'ngành hot', mục tiêu nào khiến bạn muốn dấn thân nhất?" },
+          { tag: "Điểm mù hành vi", q: "Khi muốn chốt nhanh một lựa chọn, chi tiết thực tế nào bạn thường có xu hướng bỏ qua?" },
+          { tag: "Đối thoại gia đình", q: "Khi ý kiến của cha mẹ khác với mong muốn của bạn, bạn chọn đối thoại thẳng thắn hay tự tạo áp lực?" },
+          { tag: "Kiểm chứng hành động", q: "Thử thách thực tế nào trong 2–4 tuần tới sẽ giúp bạn kiểm chứng mức độ phù hợp của nhóm nghề này?" }
+        ],
+        I: [
+          { tag: "Nguồn năng lượng", q: "Trong các hoạt động học tập hoặc ngoại khóa, khoảnh khắc nào khiến bạn thấy hào hứng và tự tin nhất?" },
+          { tag: "Ảnh hưởng số đông", q: "Nếu nhóm bạn thân chọn một trường/ngành khác, điều gì giúp bạn vẫn lắng nghe nhu cầu riêng của mình?" },
+          { tag: "Điểm mù hành vi", q: "Ngoài phần giao tiếp sôi nổi, bạn đã tìm hiểu những phần công việc đòi hỏi sự tỉ mỉ, lặng lẽ của nghề chưa?" },
+          { tag: "Kết nối mentor", q: "Nếu có 20 phút trò chuyện với người đang làm nghề, câu hỏi thực tế nhất bạn muốn đặt ra là gì?" }
+        ],
+        S: [
+          { tag: "Tiếng nói cá nhân", q: "Nếu tạm gác kỳ vọng của người xung quanh, lĩnh vực nào khiến bạn thực sự tò mò muốn khám phá?" },
+          { tag: "Điểm mù hành vi", q: "Có khi nào bạn 'gật đầu cho yên chuyện' trước người lớn dù trong lòng vẫn còn nhiều băn khoăn?" },
+          { tag: "Môi trường lý tưởng", q: "Nhịp độ học tập và môi trường làm việc như thế nào giúp bạn vừa an tâm vừa phát triển bền bỉ?" },
+          { tag: "Bước thử an toàn", q: "Hoạt động tham quan hoặc mô phỏng nhỏ nào giúp bạn tự tin hơn trước khi ra quyết định?" }
+        ],
+        C: [
+          { tag: "Chiều sâu chuyên môn", q: "Lĩnh vực kiến thức hoặc quy trình nào khiến bạn càng phân tích kỹ càng thấy cuốn hút?" },
+          { tag: "Vượt qua do dự", q: "Khi chưa thể có 100% thông tin chắc chắn về tương lai, tiêu chí nào đủ để bạn tự tin bước thử?" },
+          { tag: "Áp lực hoàn hảo", q: "Áp lực điểm số cao có đang khiến bạn bỏ qua những thế mạnh thực hành khác của bản thân không?" },
+          { tag: "Kiểm chứng thực tế", q: "Ngoài việc đọc tài liệu và xem chỉ tiêu, trải nghiệm thực tế nào giúp bạn kiểm chứng cảm xúc thật?" }
+        ]
+      },
+      parents: [
+        { tag: "Kỳ vọng cốt lõi", q: "Khi mong con chọn ngành/trường này, điều anh/chị ưu tiên nhất là sự ổn định, phù hợp năng lực hay cơ hội phát triển?" },
+        { tag: "Lắng nghe con", q: "Anh/chị quan sát thấy con thường phản ứng thế nào mỗi khi gia đình trao đổi về chuyện chọn trường, chọn ngành?" },
+        { tag: "Mở rộng góc nhìn", q: "Gia đình có sẵn sàng cùng con tìm hiểu 2–3 nhóm nghề có dữ liệu thực tế trước khi chốt nguyện vọng không?" },
+        { tag: "Đồng hành 3 tháng", q: "Trong lộ trình 3 tháng tới, gia đình có thể hỗ trợ con điều gì (thời gian trải nghiệm, kết nối người làm nghề, động viên)?" }
+      ],
+      experience: [
+        { tag: "Trước trải nghiệm", q: "Một ngày làm việc thực tế của nghề này diễn ra ra sao và gồm những nhiệm vụ cốt lõi nào?" },
+        { tag: "Trước trải nghiệm", q: "Những khó khăn, áp lực đặc thù và kỹ năng nền tảng cần có để trụ vững trong ngành là gì?" },
+        { tag: "Sau trải nghiệm", q: "Phần việc nào trong buổi trải nghiệm/mô phỏng khiến bạn thấy hợp với mình, và phần nào khiến bạn nhanh mệt?" },
+        { tag: "Sau trải nghiệm", q: "Sau khi kiểm chứng thực tế, nhóm nghề này có tiếp tục nằm trong danh sách ưu tiên của bạn không?" }
+      ]
+    };
+
+    function renderQBankUI() {
+      const subFilter = document.getElementById("qbank-disc-filter");
+      const grid = document.getElementById("qbank-cards-grid");
+      const subText = document.getElementById("qbank-status-sub");
+
+      subText.textContent = `Đang hiển thị cho bối cảnh: ${state.grade} • Tổ hợp DISC ${state.graphs.combo}`;
+
+      let list = [];
+      if (state.qbankDim === "students") {
+        subFilter.classList.remove("hidden");
+        list = qbankItems.students[state.qbankDisc] || qbankItems.students.D;
+      } else {
+        subFilter.classList.add("hidden");
+        list = qbankItems[state.qbankDim] || qbankItems.parents;
+      }
+
+      grid.innerHTML = list.map((item, idx) => `
+        <div class="card-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:11.5px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;">${item.tag}</span>
+            <span style="font-size:12px;font-weight:700;color:#94A3B8;">#${idx + 1}</span>
+          </div>
+          <p style="font-size:14px;font-weight:600;color:var(--navy);margin:0;">${item.q}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 8. HỒ SƠ SỐ LBN-2026-XXXX, CHỈNH SỬA TRỰC TIẾP & TẢI FILE HTML ĐỘC LẬP
+    // =========================================================================
+    function syncAttachedRecord() {
+      const { G1, G2, G3, combo, shiftPct } = state.graphs;
+      const done = state.answers.filter(a => a.most && a.least).length;
+      const physioOn = document.getElementById("chk-physio-toggle").checked;
+      const physioNote = physioOn
+        ? ` | Nhân tướng học ứng dụng: ${document.getElementById("physio-out-title").textContent}`
+        : ` | Nhân tướng học ứng dụng: Tắt`;
+      const interestsStr = state.interests.map(k => labelsMap.interests[k]).join(", ") || "Chưa chọn";
+
+      const ta = document.getElementById("inp-attached");
+      if (ta) {
+        ta.value = `[${state.grade} • ${done}/20 câu MOST/LEAST] Tổ hợp ${combo} (Độ căng thích ứng: ${shiftPct}%) | Tự nhiên (G.II): D${G2.D}% I${G2.I}% S${G2.S}% C${G2.C}% | Thích ứng (G.I): D${G1.D}% I${G1.I}% S${G1.S}% C${G1.C}% | G.III: D${G3.D}% I${G3.I}% S${G3.S}% C${G3.C}% | Lĩnh vực: ${interestsStr}${physioNote}`;
+      }
+    }
+
+    // Chế độ chỉnh sửa nội dung trực tiếp + lưu localStorage
+    let isEditMode = false;
+    const STORAGE_KEY = "la_ban_nghe_nghiep_custom_edits_v1";
+
+    function loadSavedEdits() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        document.querySelectorAll("[data-editable]").forEach(el => {
+          const key = el.getAttribute("data-editable");
+          if (map[key]) el.innerHTML = map[key];
+        });
+      } catch (e) {}
+    }
+
+    function saveCurrentEdits() {
+      try {
+        const map = {};
+        document.querySelectorAll("[data-editable]").forEach(el => {
+          map[el.getAttribute("data-editable")] = el.innerHTML;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function setEditMode(active) {
+      isEditMode = active;
+      const btn = document.getElementById("btn-toggle-edit");
+      const banner = document.getElementById("edit-mode-banner");
+
+      document.querySelectorAll("[data-editable]").forEach(el => {
+        el.setAttribute("contenteditable", active ? "true" : "false");
+      });
+
+      if (active) {
+        document.body.classList.add("edit-mode-on");
+        btn.classList.add("btn-edit-active");
+        btn.textContent = "Đang bật Chỉnh sửa (Tắt)";
+        banner.classList.add("visible");
+      } else {
+        document.body.classList.remove("edit-mode-on");
+        btn.classList.remove("btn-edit-active");
+        btn.textContent = "Chỉnh sửa Nội dung Trang";
+        banner.classList.remove("visible");
+        saveCurrentEdits();
+      }
+    }
+
+    // Xuất & Tải file HTML độc lập giữ nguyên CSS căn giữa, nội dung đã chỉnh sửa và trạng thái phân tích
+    function downloadStandaloneHtml() {
+      saveCurrentEdits();
+      const cloneDoc = document.documentElement.cloneNode(true);
+      cloneDoc.querySelector("body").classList.remove("edit-mode-on");
+      cloneDoc.querySelectorAll("[data-editable]").forEach(el => el.removeAttribute("contenteditable"));
+      const banner = cloneDoc.querySelector("#edit-mode-banner");
+      if (banner) banner.classList.remove("visible");
+
+      const finalHtml = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "la-ban-nghe-nghiep-disc-nhan-hoc.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. GẮN SỰ KIỆN TƯƠNG TÁC
+    // =========================================================================
+    document.getElementById("btn-role-student").addEventListener("click", () => {
+      document.getElementById("btn-role-student").classList.add("active");
+      document.getElementById("btn-role-counselor").classList.remove("active");
+      document.getElementById("viewer-status-text").innerHTML =
+        `Chế độ hiện tại: <strong>Học sinh &amp; Phụ huynh (Lớp 9 &amp; Lớp 12)</strong> — Phân tích hành vi MOST/LEAST, nhận diện áp lực thi cử và lộ trình 3 tháng.`;
+    });
+
+    document.getElementById("btn-role-counselor").addEventListener("click", () => {
+      document.getElementById("btn-role-counselor").classList.add("active");
+      document.getElementById("btn-role-student").classList.remove("active");
+      document.getElementById("viewer-status-text").innerHTML =
+        `Chế độ hiện tại: <strong>Chuyên viên hướng nghiệp</strong> — Đối chiếu Graph I vs. Graph II, chỉ số Độ căng thích ứng, câu hỏi khai thác sâu &amp; ranh giới chuyển tuyến tâm lý.`;
+    });
+
+    document.getElementById("btn-toggle-edit").addEventListener("click", () => setEditMode(!isEditMode));
+    document.getElementById("btn-save-edits").addEventListener("click", () => {
+      saveCurrentEdits();
+      setEditMode(false);
+    });
+    document.getElementById("btn-reset-edits").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    document.getElementById("btn-download-html").addEventListener("click", downloadStandaloneHtml);
+    document.getElementById("btn-download-html-2").addEventListener("click", downloadStandaloneHtml);
+
+    // Chọn khối lớp
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.grade = btn.dataset.grade;
+        document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b === btn));
+        computeAll();
+      });
+    });
+
+    document.getElementById("sel-parent-style").addEventListener("change", (e) => {
+      state.parentStyle = e.target.value;
+      computeAll();
+    });
+
+    function bindMultiChips(containerId, stateKey) {
+      document.querySelectorAll(`#${containerId} .chip-btn`).forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.val;
+          const idx = state[stateKey].indexOf(val);
+          if (idx >= 0) {
+            state[stateKey].splice(idx, 1);
+            btn.classList.remove("active");
+          } else {
+            state[stateKey].push(val);
+            btn.classList.add("active");
+          }
+          computeAll();
+        });
+      });
+    }
+
+    bindMultiChips("group-pressures", "pressures");
+    bindMultiChips("group-workstyles", "workstyles");
+    bindMultiChips("group-interests", "interests");
+
+    function syncChipsFromState() {
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      document.getElementById("sel-parent-style").value = state.parentStyle;
+      document.querySelectorAll("#group-pressures .chip-btn").forEach(b => b.classList.toggle("active", state.pressures.includes(b.dataset.val)));
+      document.querySelectorAll("#group-workstyles .chip-btn").forEach(b => b.classList.toggle("active", state.workstyles.includes(b.dataset.val)));
+      document.querySelectorAll("#group-interests .chip-btn").forEach(b => b.classList.toggle("active", state.interests.includes(b.dataset.val)));
+    }
+
+    // 3 Hồ sơ tình huống mẫu & Đặt lại
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        if (p === "g12_family") {
+          state.grade = "Lớp 12";
+          state.parentStyle = "tight";
+          state.pressures = ["family_grade", "exam_shift"];
+          state.workstyles = ["analytical", "structured"];
+          state.interests = ["stem", "business"];
+          state.answers = discQuestions.map((_, i) => ({ most: i % 2 === 0 ? "D" : "C", least: "I" }));
+        } else if (p === "g9_outgoing") {
+          state.grade = "Lớp 9";
+          state.parentStyle = "open";
+          state.pressures = ["peer_trend", "lack_info"];
+          state.workstyles = ["teamwork", "creative", "practical"];
+          state.interests = ["media", "social"];
+          state.answers = discQuestions.map((_, i) => ({ most: i % 2 === 0 ? "I" : "S", least: "C" }));
+        } else if (p === "g12_tech") {
+          state.grade = "Lớp 12";
+          state.parentStyle = "csr";
+          state.pressures = ["wrong_cost", "lack_info"];
+          state.workstyles = ["analytical", "practical", "structured"];
+          state.interests = ["stem", "vocational"];
+          state.answers = discQuestions.map((_, i) => ({ most: i % 2 === 0 ? "C" : "S", least: "D" }));
+        }
+        syncChipsFromState();
+        computeAll();
+      });
+    });
+
+    function resetAllSelections() {
+      state.grade = "Lớp 12";
+      state.parentStyle = "open";
+      state.pressures = [];
+      state.workstyles = [];
+      state.interests = [];
+      state.answers = discQuestions.map(() => ({ most: null, least: null }));
+      state.currentQ = 0;
+      document.getElementById("quiz-duplicate-alert").classList.remove("visible");
+      syncChipsFromState();
+      computeAll();
+    }
+
+    document.getElementById("btn-reset-all").addEventListener("click", resetAllSelections);
+    document.getElementById("btn-hero-reset").addEventListener("click", resetAllSelections);
+
+    // Điều hướng câu hỏi & Xem toàn bộ
+    document.getElementById("btn-prev-q").addEventListener("click", () => {
+      if (state.currentQ > 0) { state.currentQ--; renderQuizUI(); }
+    });
+    document.getElementById("btn-next-q").addEventListener("click", () => {
+      if (state.currentQ < 19) { state.currentQ++; renderQuizUI(); }
+    });
+
+    document.getElementById("btn-toggle-view-all").addEventListener("click", (e) => {
+      state.viewAllQ = !state.viewAllQ;
+      document.getElementById("single-question-view").classList.toggle("hidden", state.viewAllQ);
+      document.getElementById("all-questions-view").classList.toggle("hidden", !state.viewAllQ);
+      e.target.textContent = state.viewAllQ ? "Quay lại chế độ từng câu" : "Xem toàn bộ 20 câu";
+      renderQuizUI();
+    });
+
+    // Bộ lọc biểu đồ đường
+    document.querySelectorAll("[data-chart-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.chartFilter = btn.dataset.chartFilter;
+        document.querySelectorAll("[data-chart-filter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderChartsAndDecoder();
+      });
+    });
+
+    // Nhân tướng học tự nguyện
+    document.getElementById("chk-physio-toggle").addEventListener("change", () => {
+      renderPhysioUI();
+      syncAttachedRecord();
+    });
+    ["obs-1", "obs-2", "obs-3", "obs-4"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        renderPhysioUI();
+        syncAttachedRecord();
+      });
+    });
+
+    // Ngân hàng câu hỏi 3 chiều
+    document.querySelectorAll("[data-qdim]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.qbankDim = btn.dataset.qdim;
+        document.querySelectorAll("[data-qdim]").forEach(b => b.classList.toggle("active", b === btn));
+        renderQBankUI();
+      });
+    });
+
+    document.querySelectorAll("[data-subdisc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.qbankDisc = btn.dataset.subdisc;
+        document.querySelectorAll("[data-subdisc]").forEach(b => b.classList.toggle("active", b === btn));
+        renderQBankUI();
+      });
+    });
+
+    // Chọn gói & Form hồ sơ số LBN-2026-XXXX
+    document.querySelectorAll("[data-choose-pkg]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("inp-package").value = btn.dataset.choosePkg;
+      });
+    });
+
+    document.getElementById("btn-refresh-attached").addEventListener("click", syncAttachedRecord);
+
+    document.getElementById("form-digital-record").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inp-name").value.trim();
+      const role = document.getElementById("inp-role").value;
+      const contact = document.getElementById("inp-contact").value.trim();
+      const pkg = document.getElementById("inp-package").value;
+      const attached = document.getElementById("inp-attached").value.trim();
+      const code = `LBN-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      document.getElementById("out-record-code").textContent = code;
+      document.getElementById("out-record-details").innerHTML = `
+        <div><strong>Họ tên &amp; Đối tượng:</strong> ${name} (${role})</div>
+        <div><strong>Liên hệ:</strong> ${contact}</div>
+        <div><strong>Gói dịch vụ:</strong> ${pkg}</div>
+        <div><strong>Kết quả phân tích đính kèm:</strong> ${attached}</div>
+      `;
+      document.getElementById("form-digital-record").classList.add("hidden");
+      document.getElementById("record-output-card").classList.add("visible");
+    });
+
+    document.getElementById("btn-new-record").addEventListener("click", () => {
+      document.getElementById("form-digital-record").reset();
+      syncAttachedRecord();
+      document.getElementById("record-output-card").classList.remove("visible");
+      document.getElementById("form-digital-record").classList.remove("hidden");
+    });
+
+    // Khởi chạy ban đầu
+    loadSavedEdits();
+    syncChipsFromState();
+    computeAll();
+  </script>
+
+</body></html>
